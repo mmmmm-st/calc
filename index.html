@@ -278,6 +278,20 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .personal-card .amount-value { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
 .personal-card .sub-info { font-size: 10px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 4px; }
 
+.contrib-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-bottom: 4px;
+  gap: 4px;
+}
+
 .mest-row { 
   display: flex; 
   justify-content: space-between; 
@@ -1038,6 +1052,8 @@ function renderPersonalTotalsAndHistory() {
 
   let pStats = {};
   filtered.forEach(h => {
+    // 各セッションの参加メンバーごとの対象機種収支を先に計算し、1人あたり平均（fair）を算出
+    let sessionPlayers = [];
     h.players.forEach(p => {
       let targetMachines = p.machines || [];
       if (selectedMachine && selectedMachine !== "all") {
@@ -1051,10 +1067,30 @@ function renderPersonalTotalsAndHistory() {
 
       if (selectedMachine && selectedMachine !== "all" && pInvest === 0 && pCash === 0) return;
 
-      if(!pStats[p.name]) pStats[p.name] = { total: 0, count: 0, wins: 0 };
-      pStats[p.name].total += pProfit;
-      pStats[p.name].count += 1;
-      if(pProfit >= 0) pStats[p.name].wins += 1;
+      sessionPlayers.push({ name: p.name, profit: pProfit });
+    });
+
+    if (sessionPlayers.length === 0) return;
+
+    const sessionTotal = sessionPlayers.reduce((sum, sp) => sum + sp.profit, 0);
+    const fair = sessionTotal / sessionPlayers.length;
+
+    sessionPlayers.forEach(sp => {
+      if(!pStats[sp.name]) {
+        pStats[sp.name] = { total: 0, count: 0, wins: 0, contribSum: 0, robSum: 0, netContrib: 0 };
+      }
+      pStats[sp.name].total += sp.profit;
+      pStats[sp.name].count += 1;
+      if(sp.profit >= 0) pStats[sp.name].wins += 1;
+
+      // 貢献・強盗の計算（自分の収支 - 1人あたり平均）
+      const diff = sp.profit - fair;
+      pStats[sp.name].netContrib += diff;
+      if (diff > 1) {
+        pStats[sp.name].contribSum += diff;
+      } else if (diff < -1) {
+        pStats[sp.name].robSum += Math.abs(diff);
+      }
     });
   });
 
@@ -1070,6 +1106,11 @@ function renderPersonalTotalsAndHistory() {
     let kinst = serverKinstMap[name] || 0;
 
     let kinstColor = kinst > 0 ? "var(--green)" : (kinst < 0 ? "var(--red)" : "var(--muted)");
+    let netVal = Math.round(s.netContrib);
+    let netLabel = netVal > 1 ? `貢献: +${new Intl.NumberFormat("ja-JP").format(netVal)}円`
+                 : netVal < -1 ? `強盗: ${new Intl.NumberFormat("ja-JP").format(netVal)}円`
+                 : `平和: 0円`;
+    let netColor = netVal > 1 ? "var(--green)" : (netVal < -1 ? "var(--red)" : "var(--muted)");
 
     const pCard = document.createElement("div");
     pCard.className = "personal-card";
@@ -1078,6 +1119,10 @@ function renderPersonalTotalsAndHistory() {
         <div class="name-label">${name}</div>
         <div class="amount-value" style="color:${s.total>=0?'var(--green)':'var(--red)'}">${money(s.total)}</div>
         <div class="sub-info"><span>勝率: ${winRate}%</span><span>(${s.wins}勝/${s.count}回)</span></div>
+        <div class="contrib-row">
+          <span style="color:${netColor};">${netLabel}</span>
+          <span style="color:var(--muted); font-size:9px;">貢+${Math.round(s.contribSum/1000)}k / 強-${Math.round(s.robSum/1000)}k</span>
+        </div>
       </div>
       <div>
         <div class="mest-row">
@@ -1143,8 +1188,8 @@ function renderPersonalTotalsAndHistory() {
       sPlayersFormatted.forEach(p => {
         let mHtml = p.machines.map(m => `<div style="font-size:10px; color:var(--muted);">${m.machineName} (投${m.machineInvest}/収${m.machineCash})</div>`).join("");
         let fair = sPer;
-        let diff = p.machines.length > 0 ? (p.cash - (p.invest + fair)) : 0;
-        let statusBadge = diff > 1 ? `<div style="font-size:10px; color:var(--red); font-weight:700;">強盗: +${Math.round(diff)}円</div>` : diff < -1 ? `<div style="font-size:10px; color:var(--green); font-weight:700;">貢献: ${Math.round(diff)}円</div>` : '';
+        let diff = p.machines.length > 0 ? (p.cash - (p.invest + fair)) : (p.val - fair);
+        let statusBadge = diff > 1 ? `<div style="font-size:10px; color:var(--green); font-weight:700;">貢献: +${Math.round(diff)}円</div>` : diff < -1 ? `<div style="font-size:10px; color:var(--red); font-weight:700;">強盗: ${Math.round(diff)}円</div>` : '';
 
         pDetails += `
           <div class="hist-player-mini">
