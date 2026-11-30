@@ -123,13 +123,29 @@ input:focus, select:focus {
   padding: 6px 8px;
   margin-top: 4px;
 }
+.machine-row-wrap {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+}
+.machine-row-wrap:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
 .machine-row {
   display: flex;
   gap: 5px;
   align-items: center;
-  margin-bottom: 6px;
 }
-.machine-row:last-child { margin-bottom: 0; }
+.exchange-preview {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  margin-top: 4px;
+  text-align: right;
+  display: none;
+}
 
 .result-label { font-size: 10px; font-weight: 600; color: var(--muted); text-align: right; }
 .result-value { font-size: 14px; font-weight: 800; text-align: right; }
@@ -232,7 +248,6 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .legend-item { display: flex; align-items: center; gap: 4px; }
 .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
 
-/* スマホ崩壊を防ぐ頑丈なグラフ外枠レイアウト */
 .chart-outer-wrap {
   display: flex;
   align-items: stretch;
@@ -245,7 +260,6 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   overflow: hidden;
 }
 
-/* 左側に固定する縦軸エリア */
 .chart-y-axis-box {
   flex: 0 0 52px;
   width: 52px;
@@ -255,7 +269,6 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   z-index: 2;
 }
 
-/* 右側のスクロールするグラフ本体エリア（min-width:0 がiOS Safariで必須） */
 .chart-fit-wrap {
   flex: 1 1 auto;
   min-width: 0;
@@ -263,13 +276,6 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-}
-
-.chart-y-axis-box svg,
-.chart-fit-wrap svg {
-  display: block;
-  height: 240px;
-  max-width: none;
 }
 
 .personal-total-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -318,7 +324,6 @@ table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 480p
 th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
 th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
 
-/* 機種別実績の「機種名」列を左側にピン留め固定するスタイル */
 .sticky-table { border-collapse: separate; border-spacing: 0; }
 .sticky-table th:first-child,
 .sticky-table td:first-child {
@@ -393,20 +398,40 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
     <div>
       <button class="sub-btn" id="hamburgerBtn" style="width: auto; padding: 6px 10px; font-size: 14px; background: #f1f5f9; color: var(--text); border: 1.5px solid var(--line); font-weight: 700;">☰</button>
     </div>
-    <!-- ハンバーガーメニューの中身 -->
-    <div id="hamburgerMenu" style="display: none; position: absolute; right: 16px; top: 52px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 8px; z-index: 99; min-width: 150px;">
+    <div id="hamburgerMenu" style="display: none; position: absolute; right: 16px; top: 52px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 8px; z-index: 99; min-width: 160px;">
       <button class="sub-btn" id="openMemberModal" style="width: 100%; text-align: left; padding: 8px 10px; font-size: 12px; background: var(--accent-light); color: var(--accent); border: none; font-weight: 700; margin-bottom: 4px;">👥 メンバー管理</button>
       <button class="sub-btn" id="openMachineModal" style="width: 100%; text-align: left; padding: 8px 10px; font-size: 12px; background: var(--accent-light); color: var(--accent); border: none; font-weight: 700;">🎰 機種管理</button>
     </div>
   </div>
 
   <div class="card" style="padding: 12px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line);">
+    <!-- 「参加者 ＆ 日付」の行にコンパクトに組み込んだ設定（デフォルト：通常） -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); gap: 8px; flex-wrap: wrap;">
       <h2 style="margin: 0; font-size: 13px;">参加者 & 日付</h2>
-      <div style="width: 140px;">
-        <input type="date" id="recordDateInput" style="padding: 5px 6px;">
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+        <select id="rateSelect" style="padding: 5px 8px; font-size: 12px; font-weight: 600; width: auto; background: #f8fafc;" onchange="onChangeRateMode()">
+          <option value="yen" selected>通常（現金・円）</option>
+          <option value="4.9">4.9枚</option>
+          <option value="custom">カスタム（自由）</option>
+        </select>
+        <div style="width: 135px;">
+          <input type="date" id="recordDateInput" style="padding: 5px 6px;">
+        </div>
       </div>
     </div>
+
+    <!-- カスタム選択時のみ展開するコンパクトな入力欄 -->
+    <div id="customRateBox" style="display: none; margin-bottom: 10px; padding: 8px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 8px;" class="grid">
+      <div class="half">
+        <label>100円あたりの枚数</label>
+        <input type="number" id="customRateInput" value="4.9" step="0.1" oninput="refreshAllPreviews()" style="background:#fff; padding: 6px; font-size: 14px;">
+      </div>
+      <div class="half">
+        <label>最小景品単位 (円)</label>
+        <input type="number" id="customUnitInput" value="500" step="100" oninput="refreshAllPreviews()" style="background:#fff; padding: 6px; font-size: 14px;">
+      </div>
+    </div>
+
     <div id="players"></div>
     <button class="sub-btn" id="addBtn" style="border-style: dashed; border-color: #cbd5e1; color: var(--accent); font-weight: 600; padding: 8px; font-size: 13px;">＋ 参加者を追加</button>
   </div>
@@ -483,7 +508,7 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
     <div id="personalTotals" class="personal-total-grid"></div>
   </div>
 
-  <!-- 機種別実績（アコーディオン） -->
+  <!-- 機種別実績 -->
   <div class="card">
     <div class="accordion-header" onclick="toggleMachineAccordion()">
       <h2 style="margin:0;">機種別実績</h2>
@@ -535,7 +560,6 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
   </div>
 </div>
 
-<!-- 機種管理モーダル -->
 <div class="modal" id="machineModal">
   <div class="modal-content">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -571,6 +595,27 @@ function money(v){
   return (v > 0 ? "+" : "") + new Intl.NumberFormat("ja-JP").format(Math.round(v)) + "円";
 }
 
+// ご指定の交換・端数切り捨て・余り逆算ロジック
+function calcExchange(medals, rate, unit = 500) {
+  if (!medals || medals <= 0) return { cash: 0, usedMedals: 0, remainder: 0 };
+  const rawYen = medals * (100 / rate);
+  const cash = Math.floor(rawYen / unit) * unit;
+  const usedMedals = Math.ceil(cash * (rate / 100));
+  const remainder = medals - usedMedals;
+  return { cash, usedMedals, remainder };
+}
+
+function getCurrentExchangeParams() {
+  const mode = document.getElementById("rateSelect").value;
+  if (mode === "yen") return { isYen: true, rate: 0, unit: 500 };
+  if (mode === "custom") {
+    const r = Number(document.getElementById("customRateInput").value) || 4.9;
+    const u = Number(document.getElementById("customUnitInput").value) || 500;
+    return { isYen: false, rate: r, unit: u };
+  }
+  return { isYen: false, rate: Number(mode), unit: 500 };
+}
+
 let historyData = [];
 let serverMestMap = {};
 let serverKinstMap = {}; 
@@ -581,7 +626,6 @@ let isInitialFilterSet = false;
 let editingRowIdx = null;
 let isInitialPlayersAdded = false;
 
-// ハンバーガーメニューの開閉制御
 const hamburgerBtn = document.getElementById("hamburgerBtn");
 const hamburgerMenu = document.getElementById("hamburgerMenu");
 
@@ -595,6 +639,44 @@ document.addEventListener("click", (e) => {
     hamburgerMenu.style.display = "none";
   }
 });
+
+function onChangeRateMode() {
+  const mode = document.getElementById("rateSelect").value;
+  const customBox = document.getElementById("customRateBox");
+
+  if (mode === "custom") {
+    customBox.style.display = "grid";
+  } else {
+    customBox.style.display = "none";
+  }
+
+  document.querySelectorAll(".machine-row-wrap").forEach(wrap => {
+    const cashInput = wrap.querySelector(".machine-cash");
+    cashInput.placeholder = (mode === "yen") ? "回収（円）" : "獲得枚数";
+    updateRowPreview(wrap);
+  });
+}
+
+function refreshAllPreviews() {
+  document.querySelectorAll(".machine-row-wrap").forEach(wrap => {
+    updateRowPreview(wrap);
+  });
+}
+
+function updateRowPreview(wrap) {
+  const params = getCurrentExchangeParams();
+  const previewEl = wrap.querySelector(".exchange-preview");
+  const cashInput = wrap.querySelector(".machine-cash");
+  
+  if (params.isYen) {
+    previewEl.style.display = "none";
+    return;
+  }
+  const medals = Number(cashInput.value) || 0;
+  const res = calcExchange(medals, params.rate, params.unit);
+  previewEl.style.display = "block";
+  previewEl.textContent = `換金: ${new Intl.NumberFormat("ja-JP").format(res.cash)}円（使用 ${res.usedMedals}枚 / 余り ${res.remainder}枚）`;
+}
 
 function openModal(el) {
   sTop = window.scrollY;
@@ -975,7 +1057,7 @@ function renderMachineTotals() {
         if (p.machines) {
           p.machines.forEach(m => {
             let mName = (m.machineName || "").trim();
-            if (!mName || mName === "機種未入力") return;
+            if (!mName || mName === "機種未登録") return;
             if (selectedMachine && selectedMachine !== "all" && mName !== selectedMachine) return;
             
             if (!mStats[mName]) mStats[mName] = { total: 0, investTotal: 0, cashTotal: 0, count: 0, wins: 0 };
@@ -1577,34 +1659,46 @@ function addPlayer(selectedName = "", machines = []) {
 };
 
 window.addMachineRow = function(container, mName = "", mInv = "", mCsh = "") {
+  const mode = document.getElementById("rateSelect") ? document.getElementById("rateSelect").value : "yen";
   let mOptions = '<option value="">機種を選択</option>';
   let mList = [...storedMachines].sort();
   if (mName && !mList.includes(mName)) mList.push(mName);
   mList.forEach(m => { mOptions += `<option value="${m}" ${m === mName ? 'selected' : ''}>${m}</option>`; });
 
-  const row = document.createElement("div");
-  row.className = "machine-row";
-  row.innerHTML = `
-    <select class="machine-name" style="flex: 2.2; padding: 6px; background:#fff; font-size: 14px;">${mOptions}</select>
-    <input class="machine-invest" type="number" placeholder="投資" value="${mInv}" style="flex: 1; padding: 6px;">
-    <input class="machine-cash" type="number" placeholder="回収" value="${mCsh}" style="flex: 1; padding: 6px;">
-    <button class="delete-btn" type="button" onclick="this.closest('.machine-row').remove()" style="padding:4px;">×</button>
+  const wrap = document.createElement("div");
+  wrap.className = "machine-row-wrap";
+  wrap.innerHTML = `
+    <div class="machine-row">
+      <select class="machine-name" style="flex: 2.2; padding: 6px; background:#fff; font-size: 14px;">${mOptions}</select>
+      <input class="machine-invest" type="number" placeholder="投資" value="${mInv}" style="flex: 1; padding: 6px;">
+      <input class="machine-cash" type="number" placeholder="${mode === 'yen' ? '回収（円）' : '獲得枚数'}" value="${mCsh}" oninput="updateRowPreview(this.closest('.machine-row-wrap'))" style="flex: 1; padding: 6px;">
+      <button class="delete-btn" type="button" onclick="this.closest('.machine-row-wrap').remove()" style="padding:4px;">×</button>
+    </div>
+    <div class="exchange-preview"></div>
   `;
-  container.appendChild(row);
+  container.appendChild(wrap);
+  updateRowPreview(wrap);
 };
 
 document.getElementById("calcBtn").onclick = async function() {
   const pNodes = document.querySelectorAll("#players .player");
   if(!pNodes.length) return alert("参加者を追加してください");
 
+  const params = getCurrentExchangeParams();
   let players = [];
   pNodes.forEach(node => {
     const name = node.querySelector(".name-select").value;
     let machines = [], invest = 0, cash = 0;
-    node.querySelectorAll(".machine-row").forEach(mRow => {
-      const mName = mRow.querySelector(".machine-name").value.trim();
-      const mInv = +mRow.querySelector(".machine-invest").value || 0;
-      const mCsh = +mRow.querySelector(".machine-cash").value || 0;
+    node.querySelectorAll(".machine-row-wrap").forEach(wrap => {
+      const mName = wrap.querySelector(".machine-name").value.trim();
+      const mInv = +wrap.querySelector(".machine-invest").value || 0;
+      const rawCsh = +wrap.querySelector(".machine-cash").value || 0;
+      
+      let mCsh = rawCsh;
+      if (!params.isYen) {
+        mCsh = calcExchange(rawCsh, params.rate, params.unit).cash;
+      }
+
       machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh });
       invest += mInv; cash += mCsh;
     });
@@ -1635,7 +1729,7 @@ document.getElementById("calcBtn").onclick = async function() {
     if(diff > 1) pay.push({ name: p.name, amount: diff });
     else if(diff < -1) receive.push({ name: p.name, amount: -diff });
 
-    tbody.innerHTML += `<tr><td><b>${p.name}</b></td><td>${p.invest}円</td><td>${p.cash}円</td><td style="color:${indProfit>=0?'var(--green':'var(--red)'}">${money(indProfit)}</td><td style="font-weight:800;">${diff > 1 ? '貢献' : diff < -1 ? '強盗' : '平和'}</td></tr>`;
+    tbody.innerHTML += `<tr><td><b>${p.name}</b></td><td>${p.invest}円</td><td>${p.cash}円</td><td style="color:${indProfit>=0?'var(--green)':'var(--red)'}">${money(indProfit)}</td><td style="font-weight:800;">${diff > 1 ? '貢献' : diff < -1 ? '強盗' : '平和'}</td></tr>`;
     snapshot.push({ name: p.name, val: indProfit, invest: p.invest, cash: p.cash, machines: p.machines });
   });
 
@@ -1667,7 +1761,6 @@ document.getElementById("calcBtn").onclick = async function() {
 
 document.getElementById("addBtn").onclick = () => addPlayer();
 
-// メンバー管理モーダル
 const memberModal = document.getElementById("memberModal");
 document.getElementById("openMemberModal").onclick = () => { 
   hamburgerMenu.style.display = "none"; 
@@ -1706,7 +1799,6 @@ document.getElementById("addMemberStoreBtn").onclick = async () => {
   try { await fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ method: "ADD_MEMBER", name }) }); } catch(e) {}
 };
 
-// 機種管理モーダル
 const machineModal = document.getElementById("machineModal");
 document.getElementById("openMachineModal").onclick = () => {
   hamburgerMenu.style.display = "none";
