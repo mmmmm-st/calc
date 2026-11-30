@@ -279,9 +279,6 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .personal-card .sub-info { font-size: 10px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 4px; }
 
 .contrib-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   font-size: 10px;
   font-weight: 700;
   background: #ffffff;
@@ -289,7 +286,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   border-radius: 6px;
   padding: 4px 6px;
   margin-bottom: 4px;
-  gap: 4px;
+  text-align: center;
 }
 
 .mest-row { 
@@ -1052,7 +1049,6 @@ function renderPersonalTotalsAndHistory() {
 
   let pStats = {};
   filtered.forEach(h => {
-    // 各セッションの参加メンバーごとの対象機種収支を先に計算し、1人あたり平均（fair）を算出
     let sessionPlayers = [];
     h.players.forEach(p => {
       let targetMachines = p.machines || [];
@@ -1077,20 +1073,14 @@ function renderPersonalTotalsAndHistory() {
 
     sessionPlayers.forEach(sp => {
       if(!pStats[sp.name]) {
-        pStats[sp.name] = { total: 0, count: 0, wins: 0, contribSum: 0, robSum: 0, netContrib: 0 };
+        pStats[sp.name] = { total: 0, count: 0, wins: 0, netContrib: 0 };
       }
       pStats[sp.name].total += sp.profit;
       pStats[sp.name].count += 1;
       if(sp.profit >= 0) pStats[sp.name].wins += 1;
 
-      // 貢献・強盗の計算（自分の収支 - 1人あたり平均）
       const diff = sp.profit - fair;
       pStats[sp.name].netContrib += diff;
-      if (diff > 1) {
-        pStats[sp.name].contribSum += diff;
-      } else if (diff < -1) {
-        pStats[sp.name].robSum += Math.abs(diff);
-      }
     });
   });
 
@@ -1121,7 +1111,6 @@ function renderPersonalTotalsAndHistory() {
         <div class="sub-info"><span>勝率: ${winRate}%</span><span>(${s.wins}勝/${s.count}回)</span></div>
         <div class="contrib-row">
           <span style="color:${netColor};">${netLabel}</span>
-          <span style="color:var(--muted); font-size:9px;">貢+${Math.round(s.contribSum/1000)}k / 強-${Math.round(s.robSum/1000)}k</span>
         </div>
       </div>
       <div>
