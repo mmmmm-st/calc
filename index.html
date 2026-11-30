@@ -281,12 +281,8 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .contrib-row {
   font-size: 10px;
   font-weight: 700;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 4px 6px;
   margin-bottom: 4px;
-  text-align: center;
+  text-align: left;
 }
 
 .mest-row { 
@@ -1110,7 +1106,7 @@ function renderPersonalTotalsAndHistory() {
         <div class="amount-value" style="color:${s.total>=0?'var(--green)':'var(--red)'}">${money(s.total)}</div>
         <div class="sub-info"><span>勝率: ${winRate}%</span><span>(${s.wins}勝/${s.count}回)</span></div>
         <div class="contrib-row">
-          <span style="color:${netColor};">${netLabel}</span>
+          <span style="color:${netColor}; font-weight:700;">${netLabel}</span>
         </div>
       </div>
       <div>
