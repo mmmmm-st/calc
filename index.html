@@ -1257,20 +1257,20 @@ function renderPersonalTotalsAndHistory() {
         let mHtml = p.machines.map(m => {
           let detailStr = "";
           if (m.rawMedals && m.usedMedals !== undefined && m.remainder !== undefined) {
-            detailStr = `<div style="font-size:10px; color:var(--muted); margin-top:1px;">獲得:${m.rawMedals} (使${m.usedMedals}/余${m.remainder})</div><div style="font-size:10px; color:var(--muted);">投${m.machineInvest} / 収${m.machineCash}</div>`;
+            detailStr = ` (獲得:${m.rawMedals}枚:使${m.usedMedals}/余${m.remainder} / 投${m.machineInvest}/収${m.machineCash})`;
           } else {
-            detailStr = `<div style="font-size:10px; color:var(--muted); margin-top:1px;">投${m.machineInvest} / 収${m.machineCash}</div>`;
+            detailStr = ` (投${m.machineInvest}/収${m.machineCash})`;
           }
-          return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:4px 6px; margin-top:3px;"><div style="font-weight:700; color:var(--text);">${m.machineName}</div>${detailStr}</div>`;
+          return `<div style="font-size:10px; color:var(--muted); line-height: 1.3; margin-top: 1px;">${m.machineName}${detailStr}</div>`;
         }).join("");
 
         let fair = sPer;
         let diff = p.machines.length > 0 ? (p.cash - (p.invest + fair)) : (p.val - fair);
-        let statusBadge = diff > 1 ? `<div style="font-size:10px; color:var(--green); font-weight:700; margin-top:3px;">貢献: +${Math.round(diff)}円</div>` : diff < -1 ? `<div style="font-size:10px; color:var(--red); font-weight:700; margin-top:3px;">強盗: ${Math.round(diff)}円</div>` : '';
+        let statusBadge = diff > 1 ? `<div style="font-size:10px; color:var(--green); font-weight:700;">貢献: +${Math.round(diff)}円</div>` : diff < -1 ? `<div style="font-size:10px; color:var(--red); font-weight:700;">強盗: ${Math.round(diff)}円</div>` : '';
 
         pDetails += `
           <div class="hist-player-mini">
-            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:2px; border-bottom:1px solid #f1f5f9; padding-bottom:2px;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:2px;">
               <span>${p.name}</span><span style="color:${p.val>=0?'var(--green)':'var(--red)'}">${money(p.val)}</span>
             </div>
             ${mHtml}
