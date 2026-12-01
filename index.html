@@ -324,6 +324,21 @@ table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 480p
 th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
 th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
 
+/* 🔴 赤い枠（影）を完全に削除し、グラフの縦軸と同じすっきりした白背景に統一 */
+.sticky-table { border-collapse: separate; border-spacing: 0; }
+.sticky-table th:first-child,
+.sticky-table td:first-child {
+  position: sticky;
+  left: 0;
+  background-color: #ffffff;
+  z-index: 2;
+  box-shadow: none;
+}
+.sticky-table th:first-child {
+  background-color: #f8fafc;
+  z-index: 3;
+}
+
 .pay-box { margin-top: 8px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px; }
 .pay-row { 
   display: flex; 
@@ -391,6 +406,7 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
   </div>
 
   <div class="card" style="padding: 12px;">
+    <!-- 「参加者 ＆ 日付」の行にコンパクトに組み込んだ設定（デフォルト：通常） -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); gap: 8px; flex-wrap: wrap;">
       <h2 style="margin: 0; font-size: 13px;">参加者 & 日付</h2>
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
@@ -405,6 +421,7 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
       </div>
     </div>
 
+    <!-- カスタム選択時のみ展開するコンパクトな入力欄 -->
     <div id="customRateBox" style="display: none; margin-bottom: 10px; padding: 8px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 8px;" class="grid">
       <div class="half">
         <label>100円あたりの枚数</label>
@@ -500,7 +517,7 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
     </div>
     <div id="machineContainer">
       <div class="table-wrapper" style="margin-top: 6px;">
-        <table>
+        <table class="sticky-table">
           <thead>
             <tr>
               <th>機種名</th>
@@ -758,12 +775,7 @@ async function loadHistory() {
           val: Number(p.val || 0),
           invest: Number(p.invest || 0),
           cash: Number(p.cash || 0),
-          machines: Array.isArray(p.machines) ? p.machines.map(m => ({
-            ...m,
-            rawMedals: Number(m.rawMedals || m.machineCash || 0),
-            usedMedals: Number(m.usedMedals || 0),
-            remainder: Number(m.remainder || 0)
-          })) : []
+          machines: Array.isArray(p.machines) ? p.machines : []
         }));
       }
       return { 
@@ -920,7 +932,7 @@ function addEditPlayerRow(container, selectedName = "", machines = []) {
   `;
   container.appendChild(div);
   const mContainer = div.querySelector('.edit-machine-container');
-  machines.forEach(m => addEditMachineRow(mContainer, m.machineName === "機種未入力" ? "" : (m.machineName || ""), m.machineInvest || "", m.rawMedals || m.machineCash || ""));
+  machines.forEach(m => addEditMachineRow(mContainer, m.machineName === "機種未入力" ? "" : (m.machineName || ""), m.machineInvest || "", m.machineCash || ""));
 }
 
 window.addEditMachineRow = function(container, mName = "", mInv = "", mCsh = "") {
@@ -934,7 +946,7 @@ window.addEditMachineRow = function(container, mName = "", mInv = "", mCsh = "")
   row.innerHTML = `
     <select class="edit-machine-name" style="flex: 2.2; padding: 6px; background:#fff; font-size: 14px;">${mOptions}</select>
     <input class="edit-machine-invest" type="number" placeholder="投資" value="${mInv}" style="flex: 1; padding: 6px;">
-    <input class="edit-machine-cash" type="number" placeholder="回収/枚数" value="${mCsh}" style="flex: 1; padding: 6px;">
+    <input class="edit-machine-cash" type="number" placeholder="回収" value="${mCsh}" style="flex: 1; padding: 6px;">
     <button class="delete-btn" type="button" onclick="this.closest('.machine-row').remove()" style="padding:4px;">×</button>
   `;
   container.appendChild(row);
@@ -943,27 +955,14 @@ window.addEditMachineRow = function(container, mName = "", mInv = "", mCsh = "")
 document.getElementById("saveEditBtn").onclick = async function() {
   const pNodes = document.querySelectorAll("#editPlayersContainer .player");
   let players = [];
-  const params = getCurrentExchangeParams();
-
   pNodes.forEach(node => {
     const name = node.querySelector(".edit-name-select").value;
     let machines = [], invest = 0, cash = 0;
     node.querySelectorAll(".machine-row").forEach(mRow => {
       const mName = mRow.querySelector(".edit-machine-name").value.trim();
       const mInv = +mRow.querySelector(".edit-machine-invest").value || 0;
-      const rawCsh = +mRow.querySelector(".edit-machine-cash").value || 0;
-      
-      let mCsh = rawCsh;
-      let usedMedals = 0;
-      let remainder = 0;
-      if (!params.isYen) {
-        const ex = calcExchange(rawCsh, params.rate, params.unit);
-        mCsh = ex.cash;
-        usedMedals = ex.usedMedals;
-        remainder = ex.remainder;
-      }
-
-      machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh, rawMedals: rawCsh, usedMedals, remainder });
+      const mCsh = +mRow.querySelector(".edit-machine-cash").value || 0;
+      machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh });
       invest += mInv; cash += mCsh;
     });
     players.push({ name, val: cash - invest, invest, cash, machines });
@@ -1254,28 +1253,18 @@ function renderPersonalTotalsAndHistory() {
 
       let pDetails = "";
       sPlayersFormatted.forEach(p => {
-        let mHtml = p.machines.map(m => {
-          let detailStr = "";
-          if (m.rawMedals && m.usedMedals !== undefined && m.remainder !== undefined) {
-            detailStr = ` (${m.rawMedals}枚:使${m.usedMedals}/余${m.remainder} | 投${m.machineInvest}/収${m.machineCash})`;
-          } else {
-            detailStr = ` (投${m.machineInvest}/収${m.machineCash})`;
-          }
-          return `${m.machineName}${detailStr}`;
-        }).join("<br>");
-
+        let mHtml = p.machines.map(m => `<div style="font-size:10px; color:var(--muted);">${m.machineName} (投${m.machineInvest}/収${m.machineCash})</div>`).join("");
         let fair = sPer;
         let diff = p.machines.length > 0 ? (p.cash - (p.invest + fair)) : (p.val - fair);
-        let statusBadge = diff > 1 ? `<span style="color:var(--green); font-weight:700;">貢献: +${Math.round(diff)}円</span>` : diff < -1 ? `<span style="color:var(--red); font-weight:700;">強盗: ${Math.round(diff)}円</span>` : '';
+        let statusBadge = diff > 1 ? `<div style="font-size:10px; color:var(--green); font-weight:700;">貢献: +${Math.round(diff)}円</div>` : diff < -1 ? `<div style="font-size:10px; color:var(--red); font-weight:700;">強盗: ${Math.round(diff)}円</div>` : '';
 
         pDetails += `
           <div class="hist-player-mini">
-            <div style="font-weight:700; margin-bottom:2px; display:flex; justify-content:space-between; align-items:center;">
-              <span>${p.name}</span>
-              <span style="color:${p.val>=0?'var(--green)':'var(--red)'}">${money(p.val)}</span>
+            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:2px;">
+              <span>${p.name}</span><span style="color:${p.val>=0?'var(--green)':'var(--red)'}">${money(p.val)}</span>
             </div>
-            <div style="font-size:10px; color:var(--muted); line-height:1.4;">${mHtml}</div>
-            ${statusBadge ? `<div style="font-size:10px; margin-top:2px;">${statusBadge}</div>` : ''}
+            ${mHtml}
+            ${statusBadge}
           </div>
         `;
       });
@@ -1665,7 +1654,7 @@ function addPlayer(selectedName = "", machines = []) {
   `;
   document.getElementById("players").appendChild(div);
   const mContainer = div.querySelector('.machine-container');
-  if(machines.length) machines.forEach(m => addMachineRow(mContainer, m.machineName || "", m.machineInvest || "", m.rawMedals || m.machineCash || ""));
+  if(machines.length) machines.forEach(m => addMachineRow(mContainer, m.machineName || "", m.machineInvest || "", m.machineCash || ""));
   else addMachineRow(mContainer);
 };
 
@@ -1706,16 +1695,11 @@ document.getElementById("calcBtn").onclick = async function() {
       const rawCsh = +wrap.querySelector(".machine-cash").value || 0;
       
       let mCsh = rawCsh;
-      let usedMedals = 0;
-      let remainder = 0;
       if (!params.isYen) {
-        const ex = calcExchange(rawCsh, params.rate, params.unit);
-        mCsh = ex.cash;
-        usedMedals = ex.usedMedals;
-        remainder = ex.remainder;
+        mCsh = calcExchange(rawCsh, params.rate, params.unit).cash;
       }
 
-      machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh, rawMedals: rawCsh, usedMedals, remainder });
+      machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh });
       invest += mInv; cash += mCsh;
     });
     players.push({ name, invest, cash, machines, node });
