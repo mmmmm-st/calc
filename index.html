@@ -1257,7 +1257,7 @@ function renderPersonalTotalsAndHistory() {
         let mHtml = p.machines.map(m => {
           let detailStr = "";
           if (m.rawMedals && m.usedMedals !== undefined && m.remainder !== undefined) {
-            detailStr = ` (獲得:${m.rawMedals}枚:使${m.usedMedals}/余${m.remainder} / 投${m.machineInvest}/収${m.machineCash})`;
+            detailStr = ` (${m.rawMedals}枚:使${m.usedMedals}/余${m.remainder} | 投${m.machineInvest}/収${m.machineCash})`;
           } else {
             detailStr = ` (投${m.machineInvest}/収${m.machineCash})`;
           }
