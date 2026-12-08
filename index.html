@@ -3,20 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1a2742">
+<meta name="description" content="ノリ打ち精算 — グループでの投資・回収を記録し、清算するアプリ">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎰</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 <title>ノリ打ち精算</title>
 <style>
 :root {
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --line: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --green: #0d9488;
+  --bg: #f1ece1;
+  --card: #fffdf8;
+  --line: #e6ddcb;
+  --text: #1b1e2e;
+  --muted: #8a8375;
+  --green: #0e9f6e;
   --red: #e11d48;
-  --accent: #2563eb;
-  --accent-light: #eff6ff;
-  --gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  --shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+  --accent: #1a2742;
+  --accent-light: #eef0f6;
+  --gradient: linear-gradient(135deg, #1c2c4e 0%, #111b31 58%, #7a622f 135%);
+  --gold: #b9975b;
+  --shadow: 0 4px 12px -2px rgba(27, 30, 46, 0.10), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   --radius: 16px;
 }
 
@@ -25,8 +32,11 @@
 body {
   margin: 0;
   padding: 12px 6px 24px;
-  background: var(--bg);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(720px 320px at 85% -80px, rgba(185, 151, 91, 0.22), transparent 62%),
+    radial-gradient(620px 300px at -10% 12%, rgba(44, 64, 110, 0.12), transparent 60%),
+    var(--bg);
+  font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
@@ -45,8 +55,19 @@ body.modal-open {
   padding: 12px 14px;
   margin-bottom: 12px;
   box-shadow: var(--shadow);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid rgba(230, 221, 203, 0.9);
   width: 100%;
+  position: relative;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, transparent, var(--gold) 28%, #d8bd82 50%, var(--gold) 72%, transparent);
+  opacity: 0.9;
+  pointer-events: none;
 }
 
 @media (min-width: 480px) {
@@ -54,7 +75,7 @@ body.modal-open {
   body { padding: 20px 12px; }
 }
 
-h1 { font-size: 16px; margin: 0; font-weight: 800; letter-spacing: -0.025em; color: var(--text); }
+h1 { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", serif; font-size: 16px; margin: 0; font-weight: 800; letter-spacing: -0.025em; color: var(--text); }
 h2 { font-size: 14px; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.025em; display: flex; align-items: center; gap: 6px; }
 
 .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; width: 100%; }
@@ -79,7 +100,7 @@ input, select {
   border: 1.5px solid var(--line);
   font-size: 16px;
   color: var(--text);
-  background: #f8fafc;
+  background: #fffefb;
   transition: all 0.2s ease;
   outline: none;
   font-weight: 500;
@@ -88,19 +109,19 @@ input, select {
 input[type="date"] {
   appearance: none;
   -webkit-appearance: none;
-  background-color: #f8fafc;
+  background-color: #fffefb;
   text-align: center;
   font-size: 14px;
 }
 
 input:focus, select:focus {
   background: #fff;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(185, 151, 91, 0.18);
 }
 
 .player {
-  background: #f8fafc;
+  background: #faf5ea;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px;
@@ -140,7 +161,7 @@ input:focus, select:focus {
 }
 .exchange-preview {
   font-size: 11px;
-  color: var(--accent);
+  color: #8a6d2f;
   font-weight: 700;
   margin-top: 4px;
   text-align: right;
@@ -163,9 +184,9 @@ button {
 button:active { transform: scale(0.98); }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.main-btn { background: var(--gradient); color: white; margin: 4px 0 12px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
-.sub-btn { background: #f1f5f9; color: var(--text); border: 1px solid var(--line); }
-.sub-btn:hover { background: #e2e8f0; }
+.main-btn { background: var(--gradient); color: white; margin: 4px 0 12px; box-shadow: 0 4px 12px rgba(17, 27, 49, 0.35); }
+.sub-btn { background: #f3eee1; color: var(--text); border: 1px solid var(--line); }
+.sub-btn:hover { background: #ece4d1; }
 
 .delete-btn { background: #fff1f2; color: var(--red); width: auto; padding: 4px 8px; font-size: 11px; border-radius: 6px; }
 .edit-btn { background: var(--accent-light); color: var(--accent); width: auto; padding: 3px 6px; font-size: 10px; border-radius: 6px; }
@@ -182,7 +203,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 12px rgba(17, 27, 49, 0.4);
   cursor: pointer;
   z-index: 999;
   font-size: 18px;
@@ -197,7 +218,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   padding: 12px 14px;
   color: white;
   margin-bottom: 14px;
-  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 6px 16px -4px rgba(17, 27, 49, 0.45);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -211,7 +232,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   }
 }
 .grand-total-label { font-size: 10px; opacity: 0.85; margin-bottom: 2px; font-weight: 600; letter-spacing: 0.03em; }
-.grand-total-value { font-size: 20px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; }
+.grand-total-value { font-size: 20px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; color: #f3e6c2; }
 
 .grand-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .grand-pill {
@@ -226,7 +247,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 
 .global-filter-card {
-  background: #f1f5f9;
+  background: #f7f1e3;
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px;
@@ -237,7 +258,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .filter-grid select { background: #fff; font-size: 15px; padding: 6px 8px; font-weight: 600; }
 
 .chart-card {
-  background: #f8fafc;
+  background: #faf5ea;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px;
@@ -279,7 +300,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 
 .personal-total-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.personal-card { background: #f8fafc; border-radius: 12px; padding: 10px; border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
+.personal-card { background: #faf5ea; border-radius: 12px; padding: 10px; border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
 .personal-card .name-label { font-size: 12px; color: var(--text); font-weight: 700; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .personal-card .amount-value { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
 .personal-card .sub-info { font-size: 10px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 4px; }
@@ -315,16 +336,15 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .mest-btn:disabled { background: transparent; color: #cbd5e1; border: none; }
 
 .summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
-.box { padding: 10px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); }
+.box { padding: 10px; border-radius: 10px; background: #faf5ea; border: 1px solid var(--line); }
 .box-title { font-size: 10px; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
 .box-value { font-size: 14px; font-weight: 800; }
 
 .table-wrapper { overflow-x: auto; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
 table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 480px; background: #fff; }
-th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+th { background: #f7f1e3; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
 th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
 
-/* 🔴 赤い枠（影）を完全に削除し、グラフの縦軸と同じすっきりした白背景に統一 */
 .sticky-table { border-collapse: separate; border-spacing: 0; }
 .sticky-table th:first-child,
 .sticky-table td:first-child {
@@ -332,10 +352,10 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
   left: 0;
   background-color: #ffffff;
   z-index: 2;
-  box-shadow: none;
+  box-shadow: 2px 0 5px -2px rgba(0,0,0,0.06);
 }
 .sticky-table th:first-child {
-  background-color: #f8fafc;
+  background-color: #f7f1e3;
   z-index: 3;
 }
 
@@ -373,10 +393,10 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
   padding: 8px 10px;
   margin-bottom: 8px;
   gap: 8px;
-  box-shadow: 0 3px 8px -2px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 3px 8px -2px rgba(17, 27, 49, 0.35);
 }
 .hist-day-summary-left { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.session-block { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+.session-block { background: #faf5ea; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
 .session-title { font-size: 11px; font-weight: 800; color: var(--text); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
 .hist-players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin-bottom: 6px; }
 .hist-player-mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 11px; }
@@ -387,14 +407,201 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
 #machineContainer { display: none; margin-top: 12px; }
 
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 1000; }
-.modal-content { background: #fff; padding: 16px; border-radius: 16px; width: 92%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+.modal-content { background: #fffdf8; padding: 16px; border-radius: 16px; width: 92%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+::selection { background: rgba(185, 151, 91, 0.3); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.main-btn:hover { filter: brightness(1.07); }
+
+/* ---- Smartphone presentation & operability (no function change) ---- */
+html { -webkit-text-size-adjust: 100%; }
+body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+button, input, select { touch-action: manipulation; }
+button { min-height: 44px; }
+
+/* The main action stays reachable: 清算 sticks to the bottom while scrolling. */
+.main-btn {
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  min-height: 54px;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+
+/* Bigger, easier targets for the controls used most on a phone. */
+input, select { min-height: 44px; }
+.sub-btn { min-height: 44px; }
+.delete-btn, .edit-btn { min-height: 32px; padding: 6px 10px; font-size: 12px; }
+.accordion-header { min-height: 44px; }
+#hamburgerBtn { min-height: 44px !important; min-width: 44px; }
+
+/* Filters: two across on a phone instead of one long stack, so less scrolling. */
+@media (max-width: 480px) {
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .filter-grid select { font-size: 14px; }
+  body { padding-left: 8px; padding-right: 8px; }
+  .card { padding: 14px 12px; }
+  th, td { padding: 10px 7px; font-size: 13px; }
+  .personal-total-grid { grid-template-columns: repeat(2, 1fr); }
+  .summary { gap: 8px; }
+  .grand-total-value { font-size: 22px; }
+}
+
+/* Floating reload button: above the sticky 清算 button, clear of the home indicator. */
+.float-reload-btn {
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+
+/* Modals become a bottom sheet on a phone: thumb-reachable, full-width. */
+@media (max-width: 480px) {
+  .modal { align-items: flex-end; }
+  .modal-content {
+    width: 100%;
+    max-width: none;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    max-height: 88vh;
+  }
+}
+
+.main-btn:disabled { filter: none; }
+
+/* ---- Free redesign: app shell with bottom tabs (no function change) ---- */
+.appbar { position: sticky; top: 0; z-index: 80; border-radius: 0 0 16px 16px; }
+.hero-card {
+  background: linear-gradient(135deg, #1c2c4e 0%, #111b31 60%, #3a2f18 135%);
+  border: none;
+  color: #fff;
+  padding: 18px 16px;
+}
+.hero-card::before { display: none; }
+.hero-card .grand-total-box { background: transparent; padding: 0; margin: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
+.hero-card .grand-total-label { color: rgba(255,255,255,0.75); font-size: 11px; }
+.hero-card .grand-total-value { font-size: 34px; }
+.hero-card .grand-pill { background: rgba(255,255,255,0.14); color: #fff; }
+.view { animation: viewIn 0.18s ease; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: rgba(255, 253, 248, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tab-btn {
+  background: none; border: none; min-height: 58px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 20px; color: var(--muted); cursor: pointer;
+}
+.tab-btn span { font-size: 11px; font-weight: 700; }
+.tab-btn.active { color: var(--text); }
+.tab-btn.active span { color: #8a6d2f; }
+.tab-btn.active::before { content: ""; width: 24px; height: 3px; border-radius: 2px; background: var(--gold); margin-bottom: 1px; }
+body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.float-reload-btn {
+  display: flex;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+}
+.main-btn { position: static; }
+.manage-btn {
+  width: 100%; min-height: 56px; margin-bottom: 10px;
+  background: #fffefb; border: 1px solid var(--line); border-radius: 12px;
+  font-size: 15px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 10px; padding: 0 16px; cursor: pointer;
+}
+.manage-btn:active { background: #f7f1e3; }
+
+
+/* ---- Smartphone: more compact ---- */
+@media (max-width: 480px) {
+  body { padding-left: 6px; padding-right: 6px; }
+  .wrap { max-width: 100%; }
+  .card { padding: 10px !important; margin-bottom: 8px; border-radius: 12px; }
+  .appbar { padding: 8px 12px !important; }
+  h1 { font-size: 15px; }
+  h2 { font-size: 13px; }
+  .hero-card { padding: 12px 14px !important; }
+  .hero-card .grand-total-value { font-size: 26px; }
+  .hero-card .grand-pill { font-size: 10px; padding: 3px 8px; }
+  .grand-total-box { padding: 10px; }
+  input, select { min-height: 40px; font-size: 14px; }
+  button { min-height: 40px; }
+  .main-btn { min-height: 48px; font-size: 15px; margin: 2px 0 8px; }
+  .sub-btn { padding: 6px 10px; }
+  .accordion-header { min-height: 38px; }
+  .player { padding: 8px; margin-bottom: 8px; }
+  .machine-row { gap: 4px; }
+  .filter-grid { gap: 6px; }
+  .personal-total-grid { gap: 6px; }
+  .personal-card { padding: 8px; }
+  .summary { gap: 6px; }
+  th, td { padding: 7px 5px; font-size: 12px; }
+  .session-block { padding: 8px; margin-bottom: 8px; }
+  .hist-item { margin-bottom: 8px; }
+  .hist-date-header { font-size: 12px; padding: 6px 8px; }
+  .hist-day-summary { padding: 6px 8px; margin-bottom: 6px; }
+  #view-history .session-block { padding: 6px 8px !important; margin-bottom: 6px; border-radius: 8px; }
+  .session-title { margin-bottom: 4px; }
+  .hist-players-grid { gap: 4px; margin-bottom: 4px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .hist-player-mini { padding: 5px 6px; }
+  .pay-box { padding: 6px; margin-top: 4px; }
+  .pay-row { padding: 1px 0; font-size: 11px; }
+  #historyContainer { margin-top: 8px; }
+  .session-block .edit-btn, .session-block .delete-btn { padding: 4px 7px; }
+  .tab-btn { min-height: 50px; font-size: 18px; }
+  .tab-btn span { font-size: 10px; }
+  .modal-content { padding: 12px; }
+  .manage-btn { min-height: 48px; margin-bottom: 8px; }
+}
+
+
+/* ---- Compact: hero, personal cards, history (all widths) ---- */
+.hero-card { padding: 12px 14px !important; }
+.hero-card .grand-total-box { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.hero-card .grand-total-value { font-size: 28px; }
+.hero-card .grand-total-label { margin-bottom: 0; }
+.grand-total-box { padding: 10px 12px; margin-bottom: 8px; gap: 6px; }
+.personal-total-grid { gap: 6px; margin-bottom: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.personal-card { padding: 8px 10px; border-radius: 10px; }
+.personal-card .name-label { margin-bottom: 0; }
+.personal-card .amount-value { font-size: 13px; margin-bottom: 0; }
+.personal-card .sub-info { margin-bottom: 2px; }
+.contrib-row { margin-bottom: 2px; }
+.mest-row { padding-top: 4px; margin-top: 2px; }
+.hist-item { padding: 8px 10px; margin-bottom: 8px; }
+.hist-date-header { margin-bottom: 4px; }
+.hist-day-summary { padding: 6px 10px; margin-bottom: 6px; }
+.session-block { padding: 8px; margin-bottom: 6px; }
+.session-title { margin-bottom: 4px; }
+.hist-players-grid { gap: 4px; margin-bottom: 4px; }
+.hist-player-mini { padding: 6px; line-height: 1.4; }
+.pay-box { padding: 8px; margin-top: 6px; }
+.pay-row { padding: 4px 8px; margin-bottom: 3px; }
+.pay-box .sub-btn { min-height: 32px !important; padding: 4px 8px !important; margin-top: 4px !important; }
+
+
+/* ---- Personal cards: remove wasted space ---- */
+/* The 消費 button was inheriting the global 44px button height, so the 飯スト row was tall for no reason. */
+.mest-btn { min-height: 0 !important; height: auto; padding: 2px 8px; line-height: 1.3; }
+/* The card spread its two halves apart (space-between), opening a gap between 貢献 and 飯スト. */
+.personal-card { justify-content: flex-start; }
+.personal-card .contrib-row { margin-bottom: 0; }
+.mest-row { padding-top: 3px; margin-top: 2px; }
+
 </style>
 </head>
 <body>
 <button class="float-reload-btn" onclick="location.reload()" title="ページを更新">🔄</button>
 
 <div class="wrap">
-  <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; position: relative;">
+  <div class="card appbar" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; position: relative;">
     <h1>🎰 ノリ打ち精算</h1>
     <div>
       <button class="sub-btn" id="hamburgerBtn" style="width: auto; padding: 6px 10px; font-size: 14px; background: #f1f5f9; color: var(--text); border: 1.5px solid var(--line); font-weight: 700;">☰</button>
@@ -405,6 +612,7 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
     </div>
   </div>
 
+<section class="view" id="view-input">
   <div class="card" style="padding: 12px;">
     <!-- 「参加者 ＆ 日付」の行にコンパクトに組み込んだ設定（デフォルト：通常） -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); gap: 8px; flex-wrap: wrap;">
@@ -440,28 +648,23 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
   <button class="main-btn" id="calcBtn">清算</button>
   <div id="loading" style="display:none; text-align:center; padding:8px; color:var(--accent); font-weight:bold; font-size:13px;">通信・同期中...</div>
 
-  <div class="card" id="resultCard" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="margin:0;">精算結果</h2>
-      <button class="sub-btn" id="copyResultBtn" style="width:auto; padding:5px 8px; font-size:10px;">📋 結果をコピー</button>
-    </div>
-    <div class="summary">
-      <div class="box"><div class="box-title">グループ総損益</div><div class="box-value" id="profitTotal" style="color:var(--accent)">-</div></div>
-      <div class="box"><div class="box-title">1人あたり純利益</div><div id="perProfit" class="box-value">-</div></div>
-      <div class="box"><div class="box-title">総投資額</div><div id="investTotal" class="box-value">-</div></div>
-      <div class="box"><div class="box-title">総回収額</div><div id="cashTotal" class="box-value">-</div></div>
-    </div>
-    <div class="table-wrapper">
-      <table>
-        <thead><tr><th>名前</th><th>投資</th><th>回収</th><th>収支</th><th>精算状況</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-    <div class="pay-box" id="payBox">
-      <div style="font-weight: 700; color: #166534; font-size: 12px; margin-bottom: 6px;">💸 お金の受け渡し指示</div>
-      <div id="payList"></div>
+  </section>
+
+  
+  <section class="view" id="view-history" style="display:none;">
+  <div class="card hero-card">
+<div class="grand-total-box">
+      <div>
+        <div class="grand-total-label" id="grandTotalLabel">グループ選択期間の累計収支</div>
+        <div class="grand-total-value" id="grandTotalDisplay">0円</div>
+      </div>
+      <div class="grand-badges">
+        <span class="grand-pill" id="grandPerDisplay">1人: 0円</span>
+        <span class="grand-pill" id="grandWinRateDisplay">勝率: 0%</span>
+      </div>
     </div>
   </div>
+
 
   <div class="global-filter-card">
     <div style="font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">🔍 表示フィルター</div>
@@ -475,16 +678,7 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
 
   <div class="card">
     <h2>統計グラフ</h2>
-    <div class="grand-total-box">
-      <div>
-        <div class="grand-total-label" id="grandTotalLabel">グループ選択期間の累計収支</div>
-        <div class="grand-total-value" id="grandTotalDisplay">0円</div>
-      </div>
-      <div class="grand-badges">
-        <span class="grand-pill" id="grandPerDisplay">1人: 0円</span>
-        <span class="grand-pill" id="grandWinRateDisplay">勝率: 0%</span>
-      </div>
-    </div>
+    
 
     <div class="chart-card" id="graphsArea" style="display:none;">
       <div class="chart-title">📈 収支推移グラフ</div>
@@ -543,7 +737,29 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
       <div id="history" style="color: var(--muted); font-size: 12px;">読み込み中...</div>
     </div>
   </div>
+
+  </section>
+
+  <section class="view" id="view-manage" style="display:none;">
+  <div class="card">
+    <h2>管理</h2>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">メンバーと機種は、みんなで共有しています。ここで変えるとスプレッドシートにも同期されます。</p>
+    <button class="manage-btn" onclick="document.getElementById('openMemberModal').click()">👥 メンバー管理</button>
+    <button class="manage-btn" onclick="document.getElementById('openMachineModal').click()">🎰 機種管理</button>
+    <button class="manage-btn" onclick="location.reload()">🔄 最新の状態に更新する</button>
+  </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p style="font-size:13px; color:var(--muted); margin:0;">入力は「入力」タブ、過去の記録や集計は「履歴」タブにまとめています。清算の計算や保存の仕組みは今まで通りです。</p>
+  </div>
+  </section>
 </div>
+
+<nav class="tabbar" aria-label="画面の切り替え">
+  <button class="tab-btn active" data-view="input" onclick="showTab('input')">✏️<span>入力</span></button>
+  <button class="tab-btn" data-view="history" onclick="showTab('history')">📜<span>履歴</span></button>
+  <button class="tab-btn" data-view="manage" onclick="showTab('manage')">⚙️<span>管理</span></button>
+</nav>
 
 <!-- モーダル各種 -->
 <div class="modal" id="memberModal">
@@ -596,6 +812,7 @@ function money(v){
   return (v > 0 ? "+" : "") + new Intl.NumberFormat("ja-JP").format(Math.round(v)) + "円";
 }
 
+// ご指定の交換・端数切り捨て・余り逆算ロジック
 function calcExchange(medals, rate, unit = 500) {
   if (!medals || medals <= 0) return { cash: 0, usedMedals: 0, remainder: 0 };
   const rawYen = medals * (100 / rate);
@@ -625,6 +842,8 @@ let sTop = 0;
 let isInitialFilterSet = false;
 let editingRowIdx = null;
 let isInitialPlayersAdded = false;
+let isMachineDirty = true;
+const HISTORY_CACHE_KEY = "nori_history_cache_v1";
 
 const hamburgerBtn = document.getElementById("hamburgerBtn");
 const hamburgerMenu = document.getElementById("hamburgerMenu");
@@ -730,6 +949,11 @@ function toggleMachineAccordion() {
   } else {
     container.style.display = "block";
     icon.textContent = "▲ 閉じる";
+    // Lazy render: machine totals were skipped while closed, render now if stale.
+    if (isMachineDirty) {
+      renderMachineTotals();
+      isMachineDirty = false;
+    }
   }
 }
 
@@ -761,12 +985,9 @@ function refreshAllMemberDropdowns() {
   });
 }
 
-async function loadHistory() {
-  const historyEl = document.getElementById("history");
-  try {
-    const res = await fetch(GAS_URL);
-    let jsonRes = await res.json();
-    
+// Shared by fresh fetch and cache: normalise one GAS response and render it.
+// The body is the original loadHistory() success path, moved verbatim.
+function applyHistoryData(jsonRes) {
     historyData = (jsonRes.history || []).map(item => {
       let normalizedPlayers = [];
       if (Array.isArray(item.players)) {
@@ -819,16 +1040,36 @@ async function loadHistory() {
     }
 
     renderAll();
-  } catch (e) { 
+}
+
+async function loadHistory() {
+  const historyEl = document.getElementById("history");
+  // Cache first: show the last loaded history instantly, then refresh in background.
+  // Guarded by !historyData.length so a background refresh never regresses to old cache.
+  if (!historyData.length) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || "null");
+      if (cached && Array.isArray(cached.history)) applyHistoryData(cached);
+    } catch (e) {}
+  }
+  try {
+    const res = await fetch(GAS_URL);
+    let jsonRes = await res.json();
+    applyHistoryData(jsonRes);
+    try { localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify(jsonRes)); } catch (e) {}
+  } catch (e) {
     console.error("Load error:", e);
-    historyEl.innerHTML = "履歴の読み込みに失敗しました。";
-    if (storedMembers.length === 0) storedMembers = ["Aさん", "Bさん", "Cさん"];
-    if (!isInitialPlayersAdded) {
-      addPlayer(storedMembers[0]);
-      if (storedMembers[1]) addPlayer(storedMembers[1]);
-      isInitialPlayersAdded = true;
+    // Only show the failure state when nothing (not even cache) could be shown.
+    if (!historyData.length) {
+      historyEl.innerHTML = "履歴の読み込みに失敗しました。";
+      if (storedMembers.length === 0) storedMembers = ["Aさん", "Bさん", "Cさん"];
+      if (!isInitialPlayersAdded) {
+        addPlayer(storedMembers[0]);
+        if (storedMembers[1]) addPlayer(storedMembers[1]);
+        isInitialPlayersAdded = true;
+      }
+      renderAll();
     }
-    renderAll();
   }
 }
 
@@ -990,6 +1231,7 @@ function renderAll() {
     document.getElementById("history").innerHTML = "履歴はありません。";
     document.getElementById("personalTotals").innerHTML = "";
     document.getElementById("machineTbody").innerHTML = "";
+    isMachineDirty = true;
     return;
   }
   graphsArea.style.display = "block";
@@ -1002,7 +1244,13 @@ function renderFilteredContent() {
   renderGrandTotals();
   renderExcelChart();
   renderPersonalTotalsAndHistory();
-  renderMachineTotals();
+  // Machine totals are hidden until the accordion is opened; skip the work until then.
+  if (document.getElementById("machineContainer").style.display === "block") {
+    renderMachineTotals();
+    isMachineDirty = false;
+  } else {
+    isMachineDirty = true;
+  }
 }
 
 function calculateTransfers(players) {
@@ -1710,53 +1958,40 @@ document.getElementById("calcBtn").onclick = async function() {
   const totalProfit = totalCash - totalInvest;
   const fair = totalProfit / players.length;
 
-  document.getElementById("resultCard").style.display = "block";
-  document.getElementById("profitTotal").textContent = money(totalProfit);
-  document.getElementById("perProfit").textContent = money(fair);
-  document.getElementById("investTotal").textContent = totalInvest + "円";
-  document.getElementById("cashTotal").textContent = totalCash + "円";
-  
-  const tbody = document.getElementById("tbody"); tbody.innerHTML = "";
-  const payList = document.getElementById("payList"); payList.innerHTML = "";
-  let receive = [], pay = [], snapshot = [];
+  let snapshot = [];
 
   players.forEach(p => {
     const indProfit = p.cash - p.invest;
-    const diff = p.cash - (p.invest + fair);
     p.node.querySelector(".result-value").textContent = money(indProfit);
     p.node.querySelector(".result-value").style.color = indProfit >= 0 ? "var(--green)" : "var(--red)";
-
-    if(diff > 1) pay.push({ name: p.name, amount: diff });
-    else if(diff < -1) receive.push({ name: p.name, amount: -diff });
-
-    tbody.innerHTML += `<tr><td><b>${p.name}</b></td><td>${p.invest}円</td><td>${p.cash}円</td><td style="color:${indProfit>=0?'var(--green)':'var(--red)'}">${money(indProfit)}</td><td style="font-weight:800;">${diff > 1 ? '貢献' : diff < -1 ? '強盗' : '平和'}</td></tr>`;
     snapshot.push({ name: p.name, val: indProfit, invest: p.invest, cash: p.cash, machines: p.machines });
   });
 
-  let hasPay = false;
-  pay.forEach(p => {
-    receive.forEach(r => {
-      if(p.amount <= 0 || r.amount <= 0) return;
-      const move = Math.min(p.amount, r.amount);
-      payList.innerHTML += `<div class="pay-row"><span><b>${p.name}</b> → ${r.name}</span><span style="color:var(--green);font-weight:800;">${Math.round(move)}円</span></div>`;
-      p.amount -= move; r.amount -= move; hasPay = true;
-    });
-  });
-  if(!hasPay) payList.innerHTML = `<div style="padding:4px; color:var(--muted);">受け渡しなし (平和)</div>`;
 
   const dateVal = document.getElementById("recordDateInput").value;
   const formattedDate = dateVal ? `${dateVal.split('-')[0]}年${Number(dateVal.split('-')[1])}月${Number(dateVal.split('-')[2])}日` : "日付不明";
 
   document.getElementById("loading").style.display = "block";
+  let best = null;
   try {
-    await fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ time: formattedDate, profit: totalProfit, players: snapshot }) });
+    // The two POSTs are independent, so send them in parallel instead of one-by-one.
+    const requests = [fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ time: formattedDate, profit: totalProfit, players: snapshot }) })];
     if (snapshot.length) {
-      let best = snapshot.reduce((prev, curr) => curr.val > prev.val ? curr : prev);
-      await fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ method: "UPDATE_MEST", name: best.name, delta: 1 }) });
+      best = snapshot.reduce((prev, curr) => curr.val > prev.val ? curr : prev);
+      requests.push(fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ method: "UPDATE_MEST", name: best.name, delta: 1 }) }));
     }
-    await loadHistory();
+    await Promise.all(requests);
   } catch(e) {}
   document.getElementById("loading").style.display = "none";
+  // Optimistic mest update: the server will add +1 to the same player; show it now.
+  if (best) {
+    serverMestMap[best.name] = (serverMestMap[best.name] || 0) + 1;
+    renderPersonalTotalsAndHistory();
+  }
+  // Refresh in the background instead of awaiting it: the saved row comes back
+  // with its real rowIdx from the server, so edit/delete keep working.
+  // Not awaiting here is the main perceived-speed win; the save itself is already done.
+  loadHistory();
 };
 
 document.getElementById("addBtn").onclick = () => addPlayer();
@@ -1835,6 +2070,18 @@ document.getElementById("addMachineStoreBtn").onclick = async () => {
   renderMachineListEdit();
   refreshAllMachineDropdowns();
   try { await fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ method: "ADD_MACHINE", name }) }); } catch(e) {}
+};
+
+window.showTab = function(view) {
+  document.querySelectorAll(".view").forEach(v => {
+    v.style.display = (v.id === "view-" + view) ? "block" : "none";
+  });
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === view);
+  });
+  // History and machine-type accordions stay closed by default;
+  // the user opens them by tapping their headers.
+  window.scrollTo(0, 0);
 };
 
 window.addEventListener("DOMContentLoaded", () => {
