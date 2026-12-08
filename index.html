@@ -661,7 +661,6 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     <div id="travelPlayers"></div>
     <button class="sub-btn" id="addTravelBtn" style="border-style: dashed; border-color: #cbd5e1; color: var(--accent); font-weight: 600; padding: 8px; font-size: 13px;">＋ 参加者を追加</button>
   </div>
-  <button class="main-btn" id="calcTravelBtn">交通費を精算</button>
   <div class="card" id="travelResultCard" style="display:none;">
     <h2>交通費の結果</h2>
     <div id="travelSummary" style="font-size:13px; font-weight:700; margin-bottom:8px;"></div>
@@ -2130,7 +2129,7 @@ function addTravelPlayer(selectedName = "") {
   storedMembers.forEach(m => { options += `<option value="${m}" ${m === selectedName ? 'selected' : ''}>${m}</option>`; });
   div.innerHTML = `
     <div style="display:flex; gap:6px; align-items:flex-end;">
-      <div style="flex:1.3;"><label>名前</label><select class="travel-name-select" style="padding: 6px 8px;">${options}</select></div>
+      <div style="flex:1.3;"><label>名前</label><select class="travel-name-select" onchange="onTravelInput()" style="padding: 6px 8px;">${options}</select></div>
       <div style="flex:1;"><label>払った交通費（円）</label><input type="number" class="travel-amount" placeholder="0" inputmode="numeric" oninput="onTravelInput()" style="padding: 6px 8px;"></div>
       <button class="delete-btn" type="button" onclick="this.closest('.travel-player').remove(); onTravelInput()" style="margin-bottom:2px;">削除</button>
     </div>
@@ -2197,17 +2196,17 @@ function renderTravelResult() {
   card.style.display = "block";
 }
 function onTravelInput() {
-  // 結果を一度出したあとは、入力するたびに live で更新する
-  if (document.getElementById("travelResultCard").style.display === "block") renderTravelResult();
+  // 保存しない計算なので、入力するたびにその場で計算する。ボタンは不要。
+  renderTravelResult();
 }
 function ensureTravelPlayers() {
   if (isTravelPlayersAdded) return;
   isTravelPlayersAdded = true;
   addTravelPlayer(storedMembers[0] || "Aさん");
   if (storedMembers[1]) addTravelPlayer(storedMembers[1]);
+  renderTravelResult();
 }
-document.getElementById("addTravelBtn").onclick = () => addTravelPlayer();
-document.getElementById("calcTravelBtn").onclick = () => renderTravelResult();
+document.getElementById("addTravelBtn").onclick = () => { addTravelPlayer(); onTravelInput(); };
 
 
 // ---- PayPayで送る（補助のみ・自動送金ではない） ----
