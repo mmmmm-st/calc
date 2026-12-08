@@ -618,13 +618,13 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); gap: 8px; flex-wrap: wrap;">
       <h2 style="margin: 0; font-size: 13px;">参加者 & 日付</h2>
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
-        <select id="rateSelect" style="padding: 5px 8px; font-size: 12px; font-weight: 600; width: auto; background: #f8fafc;" onchange="onChangeRateMode()">
+        <select id="rateSelect" style="padding: 3px 6px; min-height: 0; height: 32px; font-size: 12px; font-weight: 600; width: auto; background: #f8fafc;" onchange="onChangeRateMode()">
           <option value="yen" selected>通常（現金・円）</option>
           <option value="4.9">4.9枚</option>
           <option value="custom">カスタム（自由）</option>
         </select>
-        <div style="width: 135px;">
-          <input type="date" id="recordDateInput" style="padding: 5px 6px;">
+        <div style="width: 112px;">
+          <input type="date" id="recordDateInput" style="padding: 3px 6px; min-height: 0; height: 32px; font-size: 12px;">
         </div>
       </div>
     </div>
@@ -886,15 +886,42 @@ function updateRowPreview(wrap) {
   const params = getCurrentExchangeParams();
   const previewEl = wrap.querySelector(".exchange-preview");
   const cashInput = wrap.querySelector(".machine-cash");
-  
+  const investInput = wrap.querySelector(".machine-invest");
+
   if (params.isYen) {
     previewEl.style.display = "none";
-    return;
+  } else {
+    const medals = Number(cashInput.value) || 0;
+    const res = calcExchange(medals, params.rate, params.unit);
+    // The preview used to show the gross exchange amount only; subtract the
+    // investment entered in the same row so the net profit is visible.
+    const invest = investInput ? (Number(investInput.value) || 0) : 0;
+    const net = res.cash - invest;
+    previewEl.style.display = "block";
+    previewEl.textContent = `換金: ${new Intl.NumberFormat("ja-JP").format(res.cash)}円（使用 ${res.usedMedals}枚 / 余り ${res.remainder}枚） − 投資 ${new Intl.NumberFormat("ja-JP").format(invest)}円 ＝ 収支 ${money(net)}`;
   }
-  const medals = Number(cashInput.value) || 0;
-  const res = calcExchange(medals, params.rate, params.unit);
-  previewEl.style.display = "block";
-  previewEl.textContent = `換金: ${new Intl.NumberFormat("ja-JP").format(res.cash)}円（使用 ${res.usedMedals}枚 / 余り ${res.remainder}枚）`;
+  updatePlayerResult(wrap.closest(".player"));
+}
+
+// Live per-player profit, using the same formula as the 清算 button:
+// converted recovery cash minus investment. Shows "-" until anything is typed.
+function updatePlayerResult(playerDiv) {
+  if (!playerDiv) return;
+  const params = getCurrentExchangeParams();
+  let invest = 0, cash = 0, hasInput = false;
+  playerDiv.querySelectorAll(".machine-row-wrap").forEach(w => {
+    const inv = Number(w.querySelector(".machine-invest").value) || 0;
+    const raw = Number(w.querySelector(".machine-cash").value) || 0;
+    if (inv || raw) hasInput = true;
+    invest += inv;
+    cash += params.isYen ? raw : calcExchange(raw, params.rate, params.unit).cash;
+  });
+  const el = playerDiv.querySelector(".result-value");
+  if (!el) return;
+  if (!hasInput) { el.textContent = "-"; el.style.color = ""; return; }
+  const profit = cash - invest;
+  el.textContent = money(profit);
+  el.style.color = profit >= 0 ? "var(--green)" : "var(--red)";
 }
 
 function openModal(el) {
@@ -1918,7 +1945,7 @@ window.addMachineRow = function(container, mName = "", mInv = "", mCsh = "") {
   wrap.innerHTML = `
     <div class="machine-row">
       <select class="machine-name" style="flex: 2.2; padding: 6px; background:#fff; font-size: 14px;">${mOptions}</select>
-      <input class="machine-invest" type="number" placeholder="投資" value="${mInv}" style="flex: 1; padding: 6px;">
+      <input class="machine-invest" type="number" placeholder="投資" value="${mInv}" oninput="updateRowPreview(this.closest('.machine-row-wrap'))" style="flex: 1; padding: 6px;">
       <input class="machine-cash" type="number" placeholder="${mode === 'yen' ? '回収（円）' : '獲得枚数'}" value="${mCsh}" oninput="updateRowPreview(this.closest('.machine-row-wrap'))" style="flex: 1; padding: 6px;">
       <button class="delete-btn" type="button" onclick="this.closest('.machine-row-wrap').remove()" style="padding:4px;">×</button>
     </div>
