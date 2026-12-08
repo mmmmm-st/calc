@@ -2214,7 +2214,8 @@ document.getElementById("addTravelBtn").onclick = () => { addTravelPlayer(); onT
 // paypay:// は PayPay アプリを開く URL スキーム。未インストール時は開かないので、その場合はコピー済みの文面で手動で開く。
 window.sendViaPayPay = async function(fromEnc, toEnc, amount, label, btn) {
   const from = decodeURIComponent(fromEnc), to = decodeURIComponent(toEnc);
-  const text = `${to} ${new Intl.NumberFormat("ja-JP").format(amount)}円（${label}：${from} → ${to}）`;
+  // コピーは数字だけ。PayPay の金額欄にそのまま貼れるようにする。
+  const text = String(Math.round(amount));
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
