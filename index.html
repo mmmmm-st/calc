@@ -486,7 +486,7 @@ input, select { min-height: 44px; }
 @keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   background: rgba(255, 253, 248, 0.96);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--line);
@@ -585,6 +585,9 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .pay-box { padding: 8px; margin-top: 6px; }
 .pay-row { padding: 4px 8px; margin-bottom: 3px; }
 .pay-box .sub-btn { min-height: 32px !important; padding: 4px 8px !important; margin-top: 4px !important; }
+.paypay-btn { width: auto !important; min-height: 0 !important; padding: 4px 8px !important; font-size: 11px; background: #fff; color: #e60012; border: 1px solid #ff8a9a; border-radius: 6px; font-weight: 800; white-space: nowrap; }
+.pay-row { flex-wrap: wrap; }
+
 
 
 /* ---- Personal cards: remove wasted space ---- */
@@ -650,7 +653,23 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
   </section>
 
-  
+
+  <section class="view" id="view-travel" style="display:none;">
+  <div class="card" style="padding: 12px;">
+    <h2 style="font-size:13px;">🚗 交通費精算（別枠）</h2>
+    <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">ノリ打ちの精算とは別です。みんなが払った交通費の合計を人数で割って、受け渡しを出します。スプレッドシートには保存しません。</p>
+    <div id="travelPlayers"></div>
+    <button class="sub-btn" id="addTravelBtn" style="border-style: dashed; border-color: #cbd5e1; color: var(--accent); font-weight: 600; padding: 8px; font-size: 13px;">＋ 参加者を追加</button>
+  </div>
+  <button class="main-btn" id="calcTravelBtn">交通費を精算</button>
+  <div class="card" id="travelResultCard" style="display:none;">
+    <h2>交通費の結果</h2>
+    <div id="travelSummary" style="font-size:13px; font-weight:700; margin-bottom:8px;"></div>
+    <div id="travelDetails" style="margin-bottom:8px;"></div>
+    <div id="travelTransfers"></div>
+  </div>
+  </section>
+
   <section class="view" id="view-history" style="display:none;">
   <div class="card hero-card">
 <div class="grand-total-box">
@@ -750,7 +769,7 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   </div>
   <div class="card">
     <h2>このアプリについて</h2>
-    <p style="font-size:13px; color:var(--muted); margin:0;">入力は「入力」タブ、過去の記録や集計は「履歴」タブにまとめています。清算の計算や保存の仕組みは今まで通りです。</p>
+    <p style="font-size:13px; color:var(--muted); margin:0;">入力は「入力」タブ、過去の記録や集計は「履歴」タブにまとめています。交通費は「交通費」タブで別枠で計算します（保存なし）。清算の計算や保存の仕組みは今まで通りです。</p>
   </div>
   </section>
 </div>
@@ -758,6 +777,7 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 <nav class="tabbar" aria-label="画面の切り替え">
   <button class="tab-btn active" data-view="input" onclick="showTab('input')">✏️<span>入力</span></button>
   <button class="tab-btn" data-view="history" onclick="showTab('history')">📜<span>履歴</span></button>
+  <button class="tab-btn" data-view="travel" onclick="showTab('travel')">🚗<span>交通費</span></button>
   <button class="tab-btn" data-view="manage" onclick="showTab('manage')">⚙️<span>管理</span></button>
 </nav>
 
@@ -1000,7 +1020,7 @@ function refreshAllMachineDropdowns() {
 }
 
 function refreshAllMemberDropdowns() {
-  document.querySelectorAll(".name-select, .edit-name-select").forEach(selectEl => {
+  document.querySelectorAll(".name-select, .edit-name-select, .travel-name-select").forEach(selectEl => {
     const currentVal = selectEl.value;
     let options = '<option value="">選択してください</option>';
     let displayList = [...storedMembers];
@@ -1547,7 +1567,7 @@ function renderPersonalTotalsAndHistory() {
       let payRows = "";
       let transfersParam = encodeURIComponent(JSON.stringify(transfers));
       transfers.forEach(t => {
-        payRows += `<div class="pay-row"><span><b>${t.from}</b> → ${t.to}</span><span style="color:var(--green);font-weight:800;">${t.amount}円</span></div>`;
+        payRows += `<div class="pay-row"><span><b>${t.from}</b> → ${t.to}</span><span style="color:var(--green);font-weight:800;">${t.amount}円</span><button class="paypay-btn" type="button" onclick="sendViaPayPay('${encodeURIComponent(t.from)}','${encodeURIComponent(t.to)}',${t.amount},'ノリ打ち精算',this)">PayPayで送る</button></div>`;
       });
 
       let payBoxHtml = "";
@@ -2099,6 +2119,123 @@ document.getElementById("addMachineStoreBtn").onclick = async () => {
   try { await fetch(GAS_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ method: "ADD_MACHINE", name }) }); } catch(e) {}
 };
 
+
+// ---- 交通費精算（別枠・保存なし） ----
+// ノリ打ちの投資・回収・GAS保存には一切触れない。ここだけの計算。
+let isTravelPlayersAdded = false;
+function addTravelPlayer(selectedName = "") {
+  const div = document.createElement("div");
+  div.className = "player travel-player";
+  let options = '<option value="">選択してください</option>';
+  storedMembers.forEach(m => { options += `<option value="${m}" ${m === selectedName ? 'selected' : ''}>${m}</option>`; });
+  div.innerHTML = `
+    <div style="display:flex; gap:6px; align-items:flex-end;">
+      <div style="flex:1.3;"><label>名前</label><select class="travel-name-select" style="padding: 6px 8px;">${options}</select></div>
+      <div style="flex:1;"><label>払った交通費（円）</label><input type="number" class="travel-amount" placeholder="0" inputmode="numeric" oninput="onTravelInput()" style="padding: 6px 8px;"></div>
+      <button class="delete-btn" type="button" onclick="this.closest('.travel-player').remove(); onTravelInput()" style="margin-bottom:2px;">削除</button>
+    </div>
+  `;
+  document.getElementById("travelPlayers").appendChild(div);
+}
+function getTravelData() {
+  const rows = [];
+  document.querySelectorAll("#travelPlayers .travel-player").forEach(node => {
+    const name = node.querySelector(".travel-name-select").value;
+    const paid = Number(node.querySelector(".travel-amount").value) || 0;
+    if (name) rows.push({ name, paid });
+  });
+  return rows;
+}
+function calcTravelTransfers(people, share) {
+  // paid - share がプラスの人はもらう側、マイナスの人は払う側。ノリ打ちの受け渡しと同じ考え方。
+  let receive = [], pay = [];
+  people.forEach(p => {
+    const diff = p.paid - share;
+    if (diff > 1) receive.push({ name: p.name, amount: diff });
+    else if (diff < -1) pay.push({ name: p.name, amount: -diff });
+  });
+  let transfers = [];
+  pay.forEach(p => {
+    receive.forEach(r => {
+      if (p.amount <= 0 || r.amount <= 0) return;
+      const move = Math.min(p.amount, r.amount);
+      transfers.push({ from: p.name, to: r.name, amount: Math.round(move) });
+      p.amount -= move; r.amount -= move;
+    });
+  });
+  return transfers;
+}
+function renderTravelResult() {
+  const people = getTravelData();
+  const card = document.getElementById("travelResultCard");
+  const summaryEl = document.getElementById("travelSummary");
+  const detailsEl = document.getElementById("travelDetails");
+  const transfersEl = document.getElementById("travelTransfers");
+  if (people.length < 2) {
+    card.style.display = "block";
+    summaryEl.textContent = "参加者を2人以上選んでください。";
+    detailsEl.innerHTML = "";
+    transfersEl.innerHTML = "";
+    return;
+  }
+  const total = people.reduce((s, p) => s + p.paid, 0);
+  const share = total / people.length;
+  const transfers = calcTravelTransfers(people, share);
+  summaryEl.innerHTML = `合計 <b>${new Intl.NumberFormat("ja-JP").format(total)}円</b>　・　${people.length}人　・　1人あたり <b>${new Intl.NumberFormat("ja-JP").format(Math.round(share))}円</b>`;
+  detailsEl.innerHTML = people.map(p => {
+    const diff = Math.round(p.paid - share);
+    const label = diff > 1 ? `<span style="color:var(--green); font-weight:800;">${new Intl.NumberFormat("ja-JP").format(diff)}円もらう</span>`
+      : diff < -1 ? `<span style="color:var(--red); font-weight:800;">${new Intl.NumberFormat("ja-JP").format(-diff)}円払う</span>`
+      : `<span style="color:var(--muted);">ちょうど</span>`;
+    return `<div style="display:flex; justify-content:space-between; font-size:12px; padding:5px 2px; border-bottom:1px dashed var(--line);"><span><b>${p.name}</b>　払った ${new Intl.NumberFormat("ja-JP").format(p.paid)}円</span><span>${label}</span></div>`;
+  }).join("");
+  transfersEl.innerHTML = transfers.length
+    ? `<div class="pay-box"><div style="font-weight: 700; color: #166534; font-size: 11px; margin-bottom: 4px;">💸 交通費の受け渡し指示</div>` +
+      transfers.map(t => `<div class="pay-row"><span><b>${t.from}</b> → ${t.to}</span><span style="color:var(--green);font-weight:800;">${t.amount}円</span><button class="paypay-btn" type="button" onclick="sendViaPayPay('${encodeURIComponent(t.from)}','${encodeURIComponent(t.to)}',${t.amount},'交通費精算',this)">PayPayで送る</button></div>`).join("") +
+      `</div>`
+    : `<div style="font-size:12px; color:var(--muted);">受け渡しはありません。全員ちょうどです。</div>`;
+  card.style.display = "block";
+}
+function onTravelInput() {
+  // 結果を一度出したあとは、入力するたびに live で更新する
+  if (document.getElementById("travelResultCard").style.display === "block") renderTravelResult();
+}
+function ensureTravelPlayers() {
+  if (isTravelPlayersAdded) return;
+  isTravelPlayersAdded = true;
+  addTravelPlayer(storedMembers[0] || "Aさん");
+  if (storedMembers[1]) addTravelPlayer(storedMembers[1]);
+}
+document.getElementById("addTravelBtn").onclick = () => addTravelPlayer();
+document.getElementById("calcTravelBtn").onclick = () => renderTravelResult();
+
+
+// ---- PayPayで送る（補助のみ・自動送金ではない） ----
+// 金額と宛先をコピーして PayPay アプリを開く。送金自体は PayPay 側で手動。
+// paypay:// は PayPay アプリを開く URL スキーム。未インストール時は開かないので、その場合はコピー済みの文面で手動で開く。
+window.sendViaPayPay = async function(fromEnc, toEnc, amount, label, btn) {
+  const from = decodeURIComponent(fromEnc), to = decodeURIComponent(toEnc);
+  const text = `${to} ${new Intl.NumberFormat("ja-JP").format(amount)}円（${label}：${from} → ${to}）`;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else { throw new Error("no clipboard"); }
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = "コピー済み ✓";
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  }
+  // 少し待ってから PayPay を開く（コピー完了を待つため）
+  setTimeout(() => { window.location.href = "paypay://payment"; }, 350);
+};
+
 window.showTab = function(view) {
   document.querySelectorAll(".view").forEach(v => {
     v.style.display = (v.id === "view-" + view) ? "block" : "none";
@@ -2108,6 +2245,7 @@ window.showTab = function(view) {
   });
   // History and machine-type accordions stay closed by default;
   // the user opens them by tapping their headers.
+  if (view === "travel") ensureTravelPlayers();
   window.scrollTo(0, 0);
 };
 
