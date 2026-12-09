@@ -486,7 +486,7 @@ input, select { min-height: 44px; }
 @keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   background: rgba(255, 253, 248, 0.96);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--line);
@@ -598,6 +598,52 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .personal-card .contrib-row { margin-bottom: 0; }
 .mest-row { padding-top: 3px; margin-top: 2px; }
 
+/* ---- Compact: expect tab + input player cards ---- */
+#view-expect .card { padding: 10px; margin-bottom: 8px; }
+#view-expect h2 { margin-bottom: 6px; }
+#view-expect .grid { gap: 6px; }
+#view-expect .third { grid-column: span 4; }
+#view-expect label { margin-bottom: 2px; }
+#view-expect input, #view-expect select { min-height: 36px; padding: 6px 8px; }
+#expectResultCard h2 { margin-bottom: 4px; }
+#expectResultCard .sub-btn { min-height: 32px; }
+.player { padding: 8px; margin-bottom: 6px; }
+.player-top { margin-bottom: 4px; }
+.machine-list-box { padding: 5px 6px; }
+.player-actions { display: flex; gap: 6px; margin-top: 4px; }
+.player-actions .sub-btn { flex: 1; min-height: 32px; padding: 5px; font-size: 12px; background: #fff; color: var(--accent); }
+.player-actions .delete-btn { width: auto; min-height: 32px; }
+/* ---- Expect tab visual polish ---- */
+#view-expect .card { background: linear-gradient(180deg, #fffdf7, #fffaf0); }
+#view-expect h2 { font-size: 14px; }
+#view-expect label { font-size: 10px; letter-spacing: 0.04em; }
+#view-expect input, #view-expect select {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-weight: 600;
+}
+#view-expect input:focus, #view-expect select:focus { border-color: var(--gold); }
+#expectConditions { background: #f8f2e2; }
+.cond-title { font-weight: 800; font-size: 11px; margin-bottom: 5px; }
+.cond-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.cond-chips span {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cond-note { margin-top: 5px; color: var(--muted); font-size: 10.5px; }
+#view-expect details summary {
+  display: inline-block;
+  background: #f3eee1;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
 </style>
 </head>
 <body>
@@ -623,6 +669,7 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
         <select id="rateSelect" style="padding: 3px 6px; min-height: 0; height: 32px; font-size: 12px; font-weight: 600; width: auto; background: #f8fafc;" onchange="onChangeRateMode()">
           <option value="yen" selected>通常（現金・円）</option>
+          <option value="4.6">等価</option>
           <option value="4.9">4.9枚</option>
           <option value="custom">カスタム（自由）</option>
         </select>
@@ -666,6 +713,54 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     <div id="travelSummary" style="font-size:13px; font-weight:700; margin-bottom:8px;"></div>
     <div id="travelDetails" style="margin-bottom:8px;"></div>
     <div id="travelTransfers"></div>
+  </div>
+  </section>
+
+  <section class="view" id="view-expect" style="display:none;">
+  <div class="card" style="padding: 12px;">
+    <h2 style="font-size:13px;">📈 期待値計算（別枠）</h2>
+    <p style="font-size:11px; color:var(--muted); margin:0 0 8px;">保存しないその場の計算です。算出条件は下に表示します。</p>
+    <div style="margin-bottom:6px;">
+      <label>機種</label>
+      <select id="expMachine" onchange="onExpectMachineChange()">
+        <option value="kabaneri" selected>カバネリ2</option>
+      </select>
+    </div>
+    <div class="grid">
+      <div class="third"><label>条件</label>
+        <select id="expCondition" onchange="onExpectConditionChange()">
+          <option value="normal" selected>通常</option>
+          <option value="short">短縮</option>
+        </select>
+      </div>
+      <div class="third"><label>打ち始めG数</label><input type="number" id="expStart" value="400" inputmode="numeric" oninput="renderExpectCalc()"></div>
+      <div class="third"><label>交換率</label>
+        <select id="expExchange" onchange="renderExpectCalc()">
+          <option value="equiv" selected>等価</option>
+          <option value="4.9">4.9枚</option>
+          <option value="custom">カスタム</option>
+        </select>
+      </div>
+    </div>
+    <div id="expCustomRateBox" style="display:none; margin-top:8px; padding:8px; background:#f8fafc; border:1px dashed var(--line); border-radius:8px;">
+      <label>100円あたりの枚数</label>
+      <input type="number" id="expCustomRate" value="4.9" step="0.1" inputmode="decimal" oninput="renderExpectCalc()" style="background:#fff; padding:6px; font-size:14px;">
+    </div>
+    <div id="expectConditions" style="font-size:10.5px; line-height:1.55; background:#f7f1e3; border:1px solid var(--line); border-radius:10px; padding:6px 8px; margin-top:8px;"></div>
+    <details style="margin-top:6px;">
+      <summary style="font-size:12px; font-weight:700; color:var(--accent); cursor:pointer; padding:4px 0;">算出条件をカスタムする</summary>
+      <div class="grid" style="margin-top:4px;">
+        <div class="half"><label>天井G数</label><input type="number" id="expCeiling" value="996" inputmode="numeric" oninput="onExpectCustomInput()"></div>
+        <div class="half"><label>初当たり確率 1 /</label><input type="number" id="expDenom" value="484" inputmode="decimal" oninput="onExpectCustomInput()"></div>
+        <div class="half"><label>平均獲得枚数</label><input type="number" id="expPayout" value="603" inputmode="numeric" oninput="onExpectCustomInput()"></div>
+        <div class="half"><label>コイン持ち（G/50枚）</label><input type="number" id="expCoinHold" value="31" inputmode="decimal" oninput="onExpectCustomInput()"></div>
+      </div>
+    </details>
+  </div>
+  <div class="card" id="expectResultCard">
+    <h2>期待値の結果</h2>
+    <div id="expectSummary"></div>
+    <div id="expectTable" style="margin-top:8px;"></div>
   </div>
   </section>
 
@@ -768,7 +863,7 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   </div>
   <div class="card">
     <h2>このアプリについて</h2>
-    <p style="font-size:13px; color:var(--muted); margin:0;">入力は「入力」タブ、過去の記録や集計は「履歴」タブにまとめています。交通費は「交通費」タブで別枠で計算します（保存なし）。清算の計算や保存の仕組みは今まで通りです。</p>
+    <p style="font-size:13px; color:var(--muted); margin:0;">入力は「入力」タブ、過去の記録や集計は「履歴」タブにまとめています。交通費と期待値はそれぞれのタブで別枠で計算します（保存なし）。清算の計算や保存の仕組みは今まで通りです。</p>
   </div>
   </section>
 </div>
@@ -776,6 +871,7 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 <nav class="tabbar" aria-label="画面の切り替え">
   <button class="tab-btn active" data-view="input" onclick="showTab('input')">✏️<span>入力</span></button>
   <button class="tab-btn" data-view="history" onclick="showTab('history')">📜<span>履歴</span></button>
+  <button class="tab-btn" data-view="expect" onclick="showTab('expect')">📈<span>期待値</span></button>
   <button class="tab-btn" data-view="travel" onclick="showTab('travel')">🚗<span>交通費</span></button>
   <button class="tab-btn" data-view="manage" onclick="showTab('manage')">⚙️<span>管理</span></button>
 </nav>
@@ -1214,15 +1310,17 @@ function addEditPlayerRow(container, selectedName = "", machines = []) {
   div.innerHTML = `
     <div style="margin-bottom: 6px;"><label>名前</label><select class="edit-name-select" style="background:#fff; padding: 6px 8px;">${options}</select></div>
     <div><label>打った機種・投資・回収</label><div class="machine-list-box edit-machine-container"></div>
-    <button class="sub-btn" type="button" onclick="addEditMachineRow(this.closest('.player').querySelector('.edit-machine-container'))" style="margin-top:4px; padding:4px; font-size:11px; background:#fff; color:var(--accent);">＋ 機種を追加</button></div>
-    <div style="margin-top:6px; display:flex; justify-content:flex-end;"><button class="delete-btn" onclick="this.closest('.player').remove()">外す</button></div>
+    <div class="player-actions">
+      <button class="sub-btn" type="button" onclick="addEditMachineRow(this.closest('.player').querySelector('.edit-machine-container'))">＋ 機種を追加</button>
+      <button class="delete-btn" type="button" onclick="this.closest('.player').remove()">外す</button>
+    </div></div>
   `;
   container.appendChild(div);
   const mContainer = div.querySelector('.edit-machine-container');
-  machines.forEach(m => addEditMachineRow(mContainer, m.machineName === "機種未入力" ? "" : (m.machineName || ""), m.machineInvest || "", m.machineCash || ""));
+  machines.forEach(m => addEditMachineRow(mContainer, m.machineName === "機種未入力" ? "" : (m.machineName || ""), m.machineInvest || "", m.machineCash || "", (m.machineExpect === undefined || m.machineExpect === null) ? "" : m.machineExpect));
 }
 
-window.addEditMachineRow = function(container, mName = "", mInv = "", mCsh = "") {
+window.addEditMachineRow = function(container, mName = "", mInv = "", mCsh = "", mExp = "") {
   let mOptions = '<option value="">機種を選択</option>';
   let mList = [...storedMachines].sort();
   if (mName && !mList.includes(mName)) mList.push(mName);
@@ -1230,6 +1328,7 @@ window.addEditMachineRow = function(container, mName = "", mInv = "", mCsh = "")
 
   const row = document.createElement("div");
   row.className = "machine-row";
+  if (mExp !== "") row.dataset.machineExpect = mExp;
   row.innerHTML = `
     <select class="edit-machine-name" style="flex: 2.2; padding: 6px; background:#fff; font-size: 14px;">${mOptions}</select>
     <input class="edit-machine-invest" type="number" placeholder="投資" value="${mInv}" style="flex: 1; padding: 6px;">
@@ -1249,7 +1348,9 @@ document.getElementById("saveEditBtn").onclick = async function() {
       const mName = mRow.querySelector(".edit-machine-name").value.trim();
       const mInv = +mRow.querySelector(".edit-machine-invest").value || 0;
       const mCsh = +mRow.querySelector(".edit-machine-cash").value || 0;
-      machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh });
+      const machine = { machineName: mName, machineInvest: mInv, machineCash: mCsh };
+      if (mRow.dataset.machineExpect) machine.machineExpect = Number(mRow.dataset.machineExpect) || 0;
+      machines.push(machine);
       invest += mInv; cash += mCsh;
     });
     players.push({ name, val: cash - invest, invest, cash, machines });
@@ -1542,12 +1643,15 @@ function renderPersonalTotalsAndHistory() {
       });
 
       let sProfit = sPlayersFormatted.reduce((sum, p) => sum + p.val, 0);
+      let sExpectList = sPlayersFormatted.flatMap(p => p.machines.filter(m => !(m.machineExpect === undefined || m.machineExpect === null || m.machineExpect === "")).map(m => Number(m.machineExpect) || 0));
+      let sExpect = sExpectList.reduce((sum, v) => sum + v, 0);
+      let sExpectHtml = sExpectList.length ? `<div style="font-size:11px; font-weight:700; margin-bottom:6px; color:var(--accent);">期待値: ${money(sExpect)}　実収支との差: <span style="color:${(sProfit - sExpect) >= 0 ? 'var(--green)' : 'var(--red)'}">${money(sProfit - sExpect)}</span></div>` : "";
       let sPer = Math.round(sProfit / sPlayersFormatted.length);
       let transfers = calculateTransfers(sPlayersFormatted);
 
       let pDetails = "";
       sPlayersFormatted.forEach(p => {
-        let mHtml = p.machines.map(m => `<div style="font-size:10px; color:var(--muted);">${m.machineName} (投${m.machineInvest}/収${m.machineCash})</div>`).join("");
+        let mHtml = p.machines.map(m => `<div style="font-size:10px; color:var(--muted);">${m.machineName} (投${m.machineInvest}/収${m.machineCash}${(m.machineExpect === undefined || m.machineExpect === null || m.machineExpect === "") ? "" : `/期${m.machineExpect}`})</div>`).join("");
         let fair = sPer;
         let diff = p.machines.length > 0 ? (p.cash - (p.invest + fair)) : (p.val - fair);
         let statusBadge = diff > 1 ? `<div style="font-size:10px; color:var(--green); font-weight:700;">貢献: +${Math.round(diff)}円</div>` : diff < -1 ? `<div style="font-size:10px; color:var(--red); font-weight:700;">強盗: ${Math.round(diff)}円</div>` : '';
@@ -1593,6 +1697,7 @@ function renderPersonalTotalsAndHistory() {
           <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:6px;">
             <span>${selectedMachine && selectedMachine !== "all" ? selectedMachine + ' 収支' : '合計'}: <span style="color:${sProfit>=0?'var(--green)':'var(--red)'}">${money(sProfit)}</span></span>
           </div>
+          ${sExpectHtml}
           <div class="hist-players-grid">${pDetails}</div>
           ${payBoxHtml}
         </div>
@@ -1622,6 +1727,7 @@ function renderGrandTotals() {
   document.getElementById("grandTotalLabel").textContent = selectedYear !== "all" ? `${selectedYear}年${selectedMonth !== 'all' ? selectedMonth + '月' : ''}グループ収支` : "グループ累計収支";
 
   let gTotal = 0, totalSessions = 0, winSessions = 0;
+  let expectTotal = 0, expectActualTotal = 0, expectSessions = 0;
   let fixedMemberCount = 0;
 
   if (selectedCombo) {
@@ -1634,6 +1740,7 @@ function renderGrandTotals() {
     if(!matchFilter(h, selectedYear, selectedMonth)) return;
 
     let sessionProfit = 0;
+    let sessionExpect = 0, sessionExpectCount = 0;
     let hasMatch = false;
     h.players.forEach(p => {
       let tMachines = (p.machines || []).filter(m => {
@@ -1645,11 +1752,22 @@ function renderGrandTotals() {
       if (tMachines.length > 0 || !selectedMachine || selectedMachine === "all") {
         hasMatch = true;
         sessionProfit += tMachines.length > 0 ? (tMachines.reduce((s, m) => s + Number(m.machineCash || 0), 0) - tMachines.reduce((s, m) => s + Number(m.machineInvest || 0), 0)) : Number(p.val || 0);
+        tMachines.forEach(m => {
+          if (!(m.machineExpect === undefined || m.machineExpect === null || m.machineExpect === "")) {
+            sessionExpect += Number(m.machineExpect) || 0;
+            sessionExpectCount++;
+          }
+        });
       }
     });
 
     if (hasMatch) {
       gTotal += sessionProfit;
+      if (sessionExpectCount > 0) {
+        expectTotal += sessionExpect;
+        expectActualTotal += sessionProfit;
+        expectSessions++;
+      }
       totalSessions++;
       if(!selectedCombo && fixedMemberCount === 0) {
         fixedMemberCount = h.players.length;
@@ -1943,8 +2061,10 @@ function addPlayer(selectedName = "", machines = []) {
       <div style="width:40%;"><div class="result-label">個人の収支</div><div class="result-value">-</div></div>
     </div>
     <div><label>打った機種・投資・回収</label><div class="machine-list-box machine-container"></div>
-    <button class="sub-btn" type="button" onclick="addMachineRow(this.closest('.player').querySelector('.machine-container'))" style="margin-top:4px; padding:5px; font-size:12px; background:#fff; color:var(--accent);">＋ 機種を追加</button></div>
-    <div style="margin-top:6px; display:flex; justify-content:flex-end;"><button class="delete-btn" onclick="this.closest('.player').remove()">削除</button></div>
+    <div class="player-actions">
+      <button class="sub-btn" type="button" onclick="addMachineRow(this.closest('.player').querySelector('.machine-container'))">＋ 機種を追加</button>
+      <button class="delete-btn" type="button" onclick="this.closest('.player').remove()">削除</button>
+    </div></div>
   `;
   document.getElementById("players").appendChild(div);
   const mContainer = div.querySelector('.machine-container');
@@ -1993,7 +2113,8 @@ document.getElementById("calcBtn").onclick = async function() {
         mCsh = calcExchange(rawCsh, params.rate, params.unit).cash;
       }
 
-      machines.push({ machineName: mName, machineInvest: mInv, machineCash: mCsh });
+      const machine = { machineName: mName, machineInvest: mInv, machineCash: mCsh };
+      machines.push(machine);
       invest += mInv; cash += mCsh;
     });
     players.push({ name, invest, cash, machines, node });
@@ -2236,6 +2357,149 @@ window.sendViaPayPay = async function(fromEnc, toEnc, amount, label, btn) {
   setTimeout(() => { window.location.href = "paypay://payment"; }, 350);
 };
 
+
+// ---- 期待値計算（別枠・保存なし・リアルタイム） ----
+// 期待値 = 平均獲得枚数×交換単価 - 平均投資額
+// 平均投資額は、初当たり確率が一定として天井で打ち切った期待ゲーム数から出す。
+// 貸しは 1,000円46枚（約21.7円/枚）とする。等価交換も46枚/1,000円。
+let lastExpectValue = 0;
+// 機種ごとの算出条件。今後、他の機種を追加するときはここに1件追加して、
+// 機種セレクト（expMachine）にも同じ value の選択肢を足す。
+// 条件セレクト（expCondition）の選択肢は conditions から自動で作られる。
+const EXPECT_MACHINES = {
+  "kabaneri": {
+    name: "カバネリ2",
+    conditions: {
+      "normal": { label: "通常", ceiling: 996, start: 400, denom: 484, payout: 603, coinHold: 31 },
+      "short": { label: "短縮", ceiling: 596, start: 0, denom: 484, payout: 603, coinHold: 31 }
+    }
+  }
+};
+function getExpectParams() {
+  const machine = EXPECT_MACHINES[document.getElementById("expMachine").value];
+  const condition = machine.conditions[document.getElementById("expCondition").value];
+  return { machineName: machine.name, conditionLabel: condition.label, ...condition };
+}
+function onExpectMachineChange() {
+  const machine = EXPECT_MACHINES[document.getElementById("expMachine").value];
+  const conditionSelect = document.getElementById("expCondition");
+  conditionSelect.innerHTML = Object.entries(machine.conditions)
+    .map(([key, c]) => `<option value="${key}">${c.label}</option>`).join("");
+  onExpectConditionChange();
+}
+let expectCustom = false;
+function onExpectConditionChange() {
+  const params = getExpectParams();
+  expectCustom = false;
+  document.getElementById("expStart").value = params.start;
+  document.getElementById("expCeiling").value = params.ceiling;
+  document.getElementById("expDenom").value = params.denom;
+  document.getElementById("expPayout").value = params.payout;
+  document.getElementById("expCoinHold").value = params.coinHold;
+  renderExpectCalc();
+}
+function onExpectCustomInput() {
+  expectCustom = true;
+  renderExpectCalc();
+}
+const EXPECT_LENDING_YEN_PER_MEDAL = 1000 / 46;
+function getExpectExchangeYen() {
+  const mode = document.getElementById("expExchange").value;
+  if (mode === "equiv") return EXPECT_LENDING_YEN_PER_MEDAL;
+  if (mode === "custom") {
+    const r = Number(document.getElementById("expCustomRate").value) || 4.9;
+    return 100 / r;
+  }
+  return 100 / (Number(mode) || 4.9);
+}
+function calcExpectValue(start, ceiling, denom, payout, coinHold, exchangeYen) {
+  const p = 1 / denom;
+  const remaining = Math.max(ceiling - start, 0);
+  const arrivalRate = Math.pow(1 - p, remaining);
+  const expGames = remaining > 0 ? (1 - arrivalRate) / p : 0;
+  const avgInvestMedals = expGames * 50 / coinHold;
+  const avgInvestYen = avgInvestMedals * EXPECT_LENDING_YEN_PER_MEDAL;
+  const recoveryYen = payout * exchangeYen;
+  return {
+    ev: recoveryYen - avgInvestYen,
+    avgInvestYen, avgInvestMedals, recoveryYen,
+    arrivalRate, remaining, expGames
+  };
+}
+function renderExpectCalc() {
+  const params = getExpectParams();
+  const ceiling = Number(document.getElementById("expCeiling").value) || 0;
+  const start = Number(document.getElementById("expStart").value) || 0;
+  const denom = Number(document.getElementById("expDenom").value) || 0;
+  const payout = Number(document.getElementById("expPayout").value) || 0;
+  const coinHold = Number(document.getElementById("expCoinHold").value) || 0;
+  const exchangeYen = getExpectExchangeYen();
+  const summaryEl = document.getElementById("expectSummary");
+  const tableEl = document.getElementById("expectTable");
+  const conditionsEl = document.getElementById("expectConditions");
+  const exchangeSelect = document.getElementById("expExchange");
+  const customRateBox = document.getElementById("expCustomRateBox");
+  if (customRateBox) customRateBox.style.display = exchangeSelect.value === "custom" ? "block" : "none";
+  const exchangeLabel = exchangeSelect.value === "custom"
+    ? `カスタム（100円あたり${document.getElementById("expCustomRate").value}枚）`
+    : exchangeSelect.options[exchangeSelect.selectedIndex].textContent;
+  if (conditionsEl) {
+    conditionsEl.innerHTML = `
+      <div class="cond-title">算出条件：${params.machineName} ${params.conditionLabel}${expectCustom ? "（カスタム）" : ""}</div>
+      <div class="cond-chips">
+        <span>天井 ${ceiling}G</span><span>初当たり 1/${denom}</span><span>平均獲得 ${payout}枚</span>
+        <span>コイン持ち ${coinHold}G/50枚</span><span>貸し 46枚/1,000円</span><span>${exchangeLabel}</span>
+      </div>
+      <div class="cond-note">前提：設定1、ST終了後即ヤメ。周期数・前兆・閉店欠損は考慮しません。</div>`;
+  }
+  if (ceiling <= 0 || denom <= 0 || payout < 0 || coinHold <= 0 || start < 0) {
+    summaryEl.innerHTML = '<div style="font-size:12px; color:var(--muted);">天井・確率・コイン持ちに正しい数字を入れてください。</div>';
+    tableEl.innerHTML = "";
+    lastExpectValue = 0;
+    return;
+  }
+  const r = calcExpectValue(start, ceiling, denom, payout, coinHold, exchangeYen);
+  lastExpectValue = r.ev;
+  const evColor = r.ev >= 0 ? "var(--green)" : "var(--red)";
+  summaryEl.innerHTML = `
+    <div style="font-size:12px; color:var(--muted); font-weight:700;">${start}Gから天井${ceiling}Gまで（残り${r.remaining}G）</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="font-size:24px; font-weight:900; color:${evColor}; line-height:1.2;">${money(r.ev)}</div>
+      <button class="sub-btn" type="button" onclick="copyExpectValue(this)" style="width:auto; min-height:28px; padding:3px 10px; font-size:11px;">コピー</button>
+    </div>
+    <div style="font-size:12px; line-height:1.55;">
+      平均投資: <b>${new Intl.NumberFormat("ja-JP").format(Math.round(r.avgInvestYen))}円</b>（約${new Intl.NumberFormat("ja-JP").format(Math.round(r.avgInvestMedals))}枚）<br>
+      期待できる回収: <b>${new Intl.NumberFormat("ja-JP").format(Math.round(r.recoveryYen))}円</b><br>
+      天井到達率: <b>${(r.arrivalRate * 100).toFixed(2)}%</b>
+    </div>`;
+  let rows = "";
+  for (let g = 0; g < ceiling; g += 50) {
+    const tr = calcExpectValue(g, ceiling, denom, payout, coinHold, exchangeYen);
+    const isCurrent = start >= g && start < g + 50;
+    rows += `<div style="display:flex; justify-content:space-between; font-size:12px; padding:3px 6px; border-bottom:1px dashed var(--line); ${isCurrent ? 'background:#f7f1e3; font-weight:800; border-radius:6px;' : ''}"><span>${g}G〜</span><span style="color:${tr.ev >= 0 ? 'var(--green)' : 'var(--red)'}; font-weight:800;">${money(tr.ev)}</span><span style="color:var(--muted);">平均投資 ${new Intl.NumberFormat("ja-JP").format(Math.round(tr.avgInvestYen))}円</span></div>`;
+  }
+  tableEl.innerHTML = `<div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:2px;">打ち始めG数ごとの期待値</div>` + rows;
+}
+window.copyExpectValue = async function(btn) {
+  const text = String(Math.round(lastExpectValue));
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else { throw new Error("no clipboard"); }
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = "コピー済み ✓";
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  }
+};
+
 window.showTab = function(view) {
   document.querySelectorAll(".view").forEach(v => {
     v.style.display = (v.id === "view-" + view) ? "block" : "none";
@@ -2246,6 +2510,7 @@ window.showTab = function(view) {
   // History and machine-type accordions stay closed by default;
   // the user opens them by tapping their headers.
   if (view === "travel") ensureTravelPlayers();
+  if (view === "expect") renderExpectCalc();
   window.scrollTo(0, 0);
 };
 
